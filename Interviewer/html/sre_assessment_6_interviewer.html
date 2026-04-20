@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRE Assessment 6 — Interviewer Guide</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #1a1a1a; background: #f5f4f0; padding: 2rem 1rem; }
+  .page { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 2.5rem 2.5rem 3rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .header { margin-bottom: 2rem; border-bottom: 1px solid #e5e3dc; padding-bottom: 1.5rem; }
+  .company { font-size: 12px; font-weight: 500; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 4px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .badge-orange { background: #ffedd5; color: #9a3412; }
+  .badge-gray   { background: #f1f0ec; color: #555; }
+  .confidential-bar { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 0.85rem 1.25rem; font-size: 14px; color: #9a3412; margin-bottom: 1.5rem; font-weight: 500; }
+  .section { margin-bottom: 2rem; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #888; margin-bottom: 10px; }
+  code { background: #eeedea; padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.5px; color: #c0392b; }
+  .bug-card { border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem; border: 1px solid; }
+  .bug-critical { background: #fef2f2; border-color: #fecaca; }
+  .bug-high     { background: #fff7ed; border-color: #fed7aa; }
+  .bug-medium   { background: #fefce8; border-color: #fef08a; }
+  .bug-header   { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .bug-header h3 { font-size: 14px; font-weight: 600; color: #111; }
+  .sev { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 3px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .sev-critical { background: #fee2e2; color: #7f1d1d; }
+  .sev-high     { background: #ffedd5; color: #7c2d12; }
+  .sev-medium   { background: #fef9c3; color: #713f12; }
+  .bug-card p { font-size: 14px; color: #333; line-height: 1.7; margin-bottom: 6px; }
+  .bug-card p:last-child { margin-bottom: 0; }
+  .bug-card strong { font-weight: 600; }
+  .answer-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+  .answer-card h3 { font-size: 15px; font-weight: 600; color: #14532d; margin-bottom: 8px; }
+  .answer-card p { font-size: 14px; color: #1a2e1a; line-height: 1.75; margin-bottom: 8px; }
+  .answer-card p:last-child { margin-bottom: 0; }
+  .answer-card ul { padding-left: 1.25rem; margin-top: 4px; margin-bottom: 8px; }
+  .answer-card li { font-size: 14px; color: #1a2e1a; margin-bottom: 4px; line-height: 1.7; }
+  .answer-card strong { font-weight: 600; }
+  .slo-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  .slo-table th { background: #e8f5ef; color: #14532d; font-weight: 600; padding: 6px 10px; border: 1px solid #bbf7d0; text-align: left; }
+  .slo-table td { padding: 6px 10px; border: 1px solid #bbf7d0; color: #1a2e1a; vertical-align: top; line-height: 1.6; }
+  .slo-table tr:nth-child(even) td { background: #f6fef9; }
+  .rubric-wrap { border: 1px solid #e0ded8; border-radius: 8px; overflow: hidden; margin-bottom: 1rem; }
+  .rubric-header-row { display: grid; grid-template-columns: 2fr 0.5fr 3fr; gap: 1rem; background: #f5f4f0; padding: 0.6rem 1rem; border-bottom: 1px solid #e0ded8; }
+  .rubric-header-row span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #888; }
+  .rubric-row { display: grid; grid-template-columns: 2fr 0.5fr 3fr; gap: 1rem; align-items: start; padding: 0.85rem 1rem; border-bottom: 1px solid #f0ede8; font-size: 14px; }
+  .rubric-row:nth-child(even) { background: #fafaf8; }
+  .rubric-row:last-child { border-bottom: none; }
+  .rubric-row strong { font-weight: 600; color: #111; }
+  .pts { font-weight: 700; color: #1e40af; font-size: 15px; }
+  .total-row { text-align: right; font-size: 14px; color: #888; padding: 8px 4px 0; }
+  .total-row strong { font-size: 18px; color: #111; font-weight: 700; }
+  .flags-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .flag-card { border-radius: 8px; padding: 1rem 1.25rem; font-size: 14px; line-height: 1.7; }
+  .flag-card.green { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .flag-card.red   { background: #fef2f2; border: 1px solid #fecaca; }
+  .flag-card h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .flag-card.green h3 { color: #15803d; }
+  .flag-card.red   h3 { color: #b91c1c; }
+  .flag-card ul { padding-left: 1.1rem; }
+  .flag-card li { margin-bottom: 4px; color: #333; }
+  .notes-card { background: #fafaf8; border: 1px solid #e5e3dc; border-radius: 8px; padding: 1.25rem 1.5rem; font-size: 14px; color: #444; line-height: 1.75; }
+  .notes-card p { margin-bottom: 10px; }
+  .notes-card p:last-child { margin-bottom: 0; }
+  .notes-card strong { font-weight: 600; color: #111; }
+  .score-box { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .score-tier { border-radius: 6px; padding: 4px 14px; font-size: 13px; font-weight: 500; }
+  .tier-strong { background: #f0fdf4; color: #14532d; border: 1px solid #bbf7d0; }
+  .tier-good   { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+  .tier-weak   { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+  .tier-fail   { background: #fef2f2; color: #7f1d1d; border: 1px solid #fecaca; }
+  hr { border: none; border-top: 1px solid #e5e3dc; margin: 2rem 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="company">SimSpace — SRE Hiring Assessment</div>
+    <h1>Assessment 6: Interviewer guide</h1>
+    <div class="badges">
+      <span class="badge badge-orange">Confidential — do not share with candidate</span>
+      <span class="badge badge-gray">Assessment 6 of 6</span>
+    </div>
+  </div>
+
+  <div class="confidential-bar">Answer key, full issue list with severity, SLO guidance, rubric, and scoring. Keep off-screen during the candidate session.</div>
+
+  <div class="section">
+    <div class="section-label">Answer key — all 10 issues</div>
+
+    <div class="bug-card bug-critical">
+      <div class="bug-header"><h3>1. Kafka single broker with replication factor 1</h3><span class="sev sev-critical">Critical — data loss</span></div>
+      <p><strong>Impact:</strong> If the broker dies, the entire pipeline stops and all unacknowledged in-flight events are lost. With RF=1 there is no replica to fail over to. This is a complete single point of failure for the most critical component.</p>
+      <p><strong>Fix:</strong> Minimum 3-broker cluster with RF=3 and <code>min.insync.replicas=2</code>. This tolerates one broker failure without data loss or availability impact.</p>
+    </div>
+
+    <div class="bug-card bug-critical">
+      <div class="bug-header"><h3>2. No dead-letter queue</h3><span class="sev sev-critical">Critical — silent data loss</span></div>
+      <p><strong>Impact:</strong> BigQuery write failures are retried 3× then the message is silently skipped with only a log entry. There is no mechanism to recover these events. At 8,000 events/sec even a 0.1% failure rate means 8 permanently lost events per second. There is also no alerting on this condition.</p>
+      <p><strong>Fix:</strong> Route failed messages to a dead-letter Kafka topic after max retries. Instrument an alert on DLQ depth. Build a replay mechanism so events can be reprocessed once the downstream issue is resolved.</p>
+    </div>
+
+    <div class="bug-card bug-critical">
+      <div class="bug-header"><h3>3. Redis single node, no persistence, noeviction</h3><span class="sev sev-critical">Critical — cache fills and halts</span></div>
+      <p><strong>Impact:</strong> Three compounding problems. First, <code>noeviction</code> means when Redis reaches its memory limit it starts rejecting all writes — the Processor workers will fail to write cached results. Second, no persistence (<code>appendonly no</code>, <code>save ""</code>) means any Redis restart loses the entire cache. Third, no TTL on keys means the cache grows indefinitely until it hits the memory limit.</p>
+      <p><strong>Fix:</strong> Set TTLs on all keys. Switch eviction policy to <code>allkeys-lru</code>. Enable Redis persistence (AOF) or use a Redis cluster with replicas. Consider whether a cache-aside pattern with a warm-up strategy is more appropriate than write-through.</p>
+    </div>
+
+    <div class="bug-card bug-critical">
+      <div class="bug-header"><h3>4. API keys hardcoded in deployment manifest</h3><span class="sev sev-critical">Critical — credential exposure</span></div>
+      <p><strong>Impact:</strong> API keys visible in the Kubernetes deployment manifest appear in git history, <code>kubectl describe</code> output, CI/CD logs, and any cluster audit logs. Any engineer with cluster read access or repo access can extract live credentials.</p>
+      <p><strong>Fix:</strong> Store keys in Kubernetes Secrets or an external secrets manager (Vault, AWS Secrets Manager). Reference them via <code>secretKeyRef</code> in the manifest. Rotate the existing keys immediately on launch — assume they are already compromised.</p>
+    </div>
+
+    <div class="bug-card bug-high">
+      <div class="bug-header"><h3>5. In-memory deduplication per worker, not shared</h3><span class="sev sev-high">High — duplicate data</span></div>
+      <p><strong>Impact:</strong> Two problems. The dedup hashset is per-worker instance and reset on restart — any worker restart causes a window where previously processed events will be processed again. Additionally, with 8 workers all consuming from all 12 partitions, the same event could be processed by multiple workers simultaneously if partition assignment is not exclusive (which it isn't by default with this setup).</p>
+      <p><strong>Fix:</strong> Use a shared external store for deduplication (Redis with a TTL, or a Bloom filter). Ensure each Kafka partition is assigned to exactly one consumer via consumer group semantics. Consider idempotent writes at the BigQuery layer as a backstop.</p>
+    </div>
+
+    <div class="bug-card bug-high">
+      <div class="bug-header"><h3>6. BigQuery individual INSERT per event, no batching</h3><span class="sev sev-high">High — cost and rate limits</span></div>
+      <p><strong>Impact:</strong> At 8,000 events/sec that is 8,000 INSERT statements per second to BigQuery. BigQuery's streaming insert quota is 1GB/sec per project but has per-table row limits and significant per-insert overhead. This will hit rate limits under sustained load and cost dramatically more than batched inserts. Fixed 100ms retry delay will cause retry storms under contention.</p>
+      <p><strong>Fix:</strong> Batch events into micro-batches (e.g. 500ms windows or 1,000 events, whichever comes first). Use BigQuery's streaming API correctly with batch rows. Use exponential backoff with jitter on retries rather than a fixed 100ms delay.</p>
+    </div>
+
+    <div class="bug-card bug-high">
+      <div class="bug-header"><h3>7. No rate limiting on the ingest endpoint</h3><span class="sev sev-high">High — unbounded blast radius</span></div>
+      <p><strong>Impact:</strong> A misbehaving client, a misconfigured SDK, or a traffic spike can send unlimited events to the Collector. The Collector writes synchronously to Kafka — a flood of ingest requests will overwhelm Kafka and cascade to all downstream consumers. There is no circuit breaker and no back-pressure mechanism.</p>
+      <p><strong>Fix:</strong> Add per-API-key rate limiting at the ingress layer or within the Collector. Implement request queuing with backpressure — return HTTP 429 with a <code>Retry-After</code> header when limits are exceeded. Consider an async ingest model where the Collector acknowledges receipt and writes asynchronously.</p>
+    </div>
+
+    <div class="bug-card bug-high">
+      <div class="bug-header"><h3>8. Processor workers with no resource limits</h3><span class="sev sev-high">High — noisy neighbour</span></div>
+      <p><strong>Impact:</strong> The doc explicitly states "no resource limits set on Processor workers to avoid throttling during bursts." On a shared Kubernetes cluster this means a processing burst can consume unbounded CPU and memory, starving every other workload on the same nodes. Kubernetes cannot make informed scheduling decisions without resource requests, and the Kubernetes HPA cannot function without them either.</p>
+      <p><strong>Fix:</strong> Set resource requests and limits based on load testing. If burst headroom is needed, set limits higher than requests (e.g. 2× burstable). Use node affinity or dedicated node pools if workload isolation is a hard requirement.</p>
+    </div>
+
+    <div class="bug-card bug-high">
+      <div class="bug-header"><h3>9. No application-level metrics or alerting until post-launch</h3><span class="sev sev-high">High — blind in production</span></div>
+      <p><strong>Impact:</strong> Launching a pipeline processing 8,000 events/sec with only infrastructure metrics (CPU, memory, disk) means the team cannot detect data loss, consumer lag, processing errors, or throughput degradation. The first indication of a problem will be a downstream consumer complaining about missing data — potentially hours or days after the issue started.</p>
+      <p><strong>Fix:</strong> Instrument before launch, not after. Minimum required: Kafka consumer lag per consumer group, events processed/sec, BigQuery write error rate, Redis hit/miss rate, DLQ depth, Archiver S3 flush success rate. All of these should have alerts defined before day one.</p>
+    </div>
+
+    <div class="bug-card bug-high">
+      <div class="bug-header"><h3>10. Shared schema registry with no versioning strategy</h3><span class="sev sev-high">High — silent corruption</span></div>
+      <p><strong>Impact:</strong> The schema registry is shared with 4 other teams and no versioning strategy is defined. A breaking schema change from another team (removing a required field, changing a field type) will cause the Processor workers to fail to deserialise events with no rollback path. Depending on error handling, this could cause silent drops, stuck consumers, or cascading failures.</p>
+      <p><strong>Fix:</strong> Adopt schema compatibility rules (BACKWARD or FULL compatibility enforced by the registry). Use schema namespacing or separate subjects per team. Define a schema evolution policy — additive changes only, with deprecation windows for removals. Validate schema changes in CI before merging.</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Blocking vs non-blocking issues</div>
+    <div class="answer-card">
+      <h3>What to require before production launch (hard blockers)</h3>
+      <ul>
+        <li>Kafka replication factor raised to 3 with a multi-broker cluster</li>
+        <li>Dead-letter queue implemented with alerting on DLQ depth</li>
+        <li>Redis persistence enabled, TTLs set on all keys, eviction policy changed from noeviction</li>
+        <li>API keys moved out of the manifest into Secrets / secrets manager, existing keys rotated</li>
+        <li>Minimum application-level metrics instrumented: consumer lag, error rate, throughput</li>
+        <li>Rate limiting on the ingest endpoint</li>
+        <li>Resource limits set on Processor workers</li>
+      </ul>
+      <h3 style="margin-top:12px">Acceptable as tracked post-launch work</h3>
+      <ul>
+        <li>Deduplication refactored to shared external store (requires careful migration)</li>
+        <li>BigQuery batching (performance improvement, not a safety issue)</li>
+        <li>Schema registry versioning policy (important but lower immediate risk if schema changes are controlled)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Expected Part 2 answer — SLOs, alerts, runbooks</div>
+    <div class="answer-card">
+      <h3>Proposed SLOs</h3>
+      <table class="slo-table">
+        <tr><th>SLI</th><th>Target</th><th>Window</th><th>Rationale</th></tr>
+        <tr><td>Ingest availability — % of POST /ingest returning 2xx</td><td>99.9%</td><td>Rolling 28d</td><td>Clients depend on acknowledgement; 0.1% loss = 8 events/sec unacknowledged at peak</td></tr>
+        <tr><td>End-to-end latency — % of events reaching BigQuery within 60s of ingest</td><td>99%</td><td>Rolling 28d</td><td>Downstream analytics consumers need near-real-time data</td></tr>
+        <tr><td>Data completeness — events in BigQuery / events acknowledged at ingest</td><td>99.95%</td><td>Rolling 28d</td><td>Covers silent drops and DLQ events not replayed</td></tr>
+      </table>
+      <h3 style="margin-top:12px">Key alerts</h3>
+      <ul>
+        <li>Kafka consumer lag &gt; 10,000 messages for &gt; 2 minutes — page immediately</li>
+        <li>DLQ depth &gt; 0 and growing — page within 5 minutes</li>
+        <li>Ingest error rate &gt; 1% for 3 minutes — page immediately</li>
+        <li>BigQuery write failure rate &gt; 0.5% — alert (non-page)</li>
+        <li>Redis memory &gt; 80% — alert (non-page) — page at 95%</li>
+        <li>Archiver S3 flush failures — alert on any failure</li>
+        <li>SLO burn rate — page when consuming error budget at 14× normal rate</li>
+      </ul>
+      <h3 style="margin-top:12px">Essential runbook entries</h3>
+      <ul>
+        <li>Consumer lag spike: check worker count vs partition count, check downstream write latency, consider scaling workers</li>
+        <li>DLQ growing: identify failing message pattern, check downstream availability, trigger replay once fixed</li>
+        <li>Kafka broker down: failover procedure, verify RF and ISR count, assess data loss window</li>
+        <li>Redis full: emergency key eviction procedure, downstream impact assessment</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Scoring rubric</div>
+    <div class="rubric-wrap">
+      <div class="rubric-header-row">
+        <span>Criterion</span><span>Points</span><span>What good looks like</span>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Issue identification</strong></div>
+        <div class="pts">40</div>
+        <div>Finds all 10 issues. 4 pts per correctly identified and explained issue. The 4 critical issues (Kafka RF, DLQ, Redis, secrets) must all be found for a passing score.</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Impact articulation</strong></div>
+        <div class="pts">20</div>
+        <div>For each issue, explains the production consequence — not just "this is a problem" but "at 8,000 events/sec this causes X." Shows understanding of failure mode, not just best practice violation.</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Prioritisation</strong></div>
+        <div class="pts">15</div>
+        <div>Distinguishes hard blockers (data loss, credential exposure) from post-launch work (batching optimisation, dedup refactor). Can articulate why some issues are more urgent than others.</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>SLOs and alerting</strong></div>
+        <div class="pts">15</div>
+        <div>Proposes at least two SLIs with targets and measurement windows. Includes consumer lag and DLQ depth as key alerts — these are the most important signals for this system type.</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Fix quality</strong></div>
+        <div class="pts">10</div>
+        <div>Fixes are specific and actionable — not just "add monitoring" but "instrument consumer lag per consumer group with a 10,000 message lag alert." Shows they have operated systems like this before.</div>
+      </div>
+    </div>
+    <div class="total-row">Total: <strong>100 points</strong></div>
+    <div class="score-box">
+      <span class="score-tier tier-strong">85–100: Strong hire</span>
+      <span class="score-tier tier-good">65–84: Good, probe gaps</span>
+      <span class="score-tier tier-weak">45–64: Weak, discuss with panel</span>
+      <span class="score-tier tier-fail">&lt;45: No hire</span>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Signal flags</div>
+    <div class="flags-grid">
+      <div class="flag-card green">
+        <h3>Green flags</h3>
+        <ul>
+          <li>Immediately asks "what's the replication factor?" before reading further</li>
+          <li>Notices the in-memory dedup problem without prompting — this is the subtlest issue</li>
+          <li>Calculates concrete numbers: "at 8,000 events/sec, 0.1% failure = 8 events/sec lost permanently"</li>
+          <li>Raises consumer lag as the primary operational metric for Kafka pipelines</li>
+          <li>Proposes an async ingest model as an improvement, not just a rate limit</li>
+          <li>Notes that fixed 100ms retry delay will cause a retry storm — asks about backoff strategy</li>
+          <li>Asks about the downstream consumers — who reads from Redis and what happens if it goes down?</li>
+        </ul>
+      </div>
+      <div class="flag-card red">
+        <h3>Red flags</h3>
+        <ul>
+          <li>Misses the Kafka RF=1 issue — this is the most critical single point of failure</li>
+          <li>Doesn't raise the silent data loss from BigQuery failures with no DLQ</li>
+          <li>Treats "add monitoring post-launch" as acceptable without challenge</li>
+          <li>Cannot distinguish between blocking and non-blocking issues</li>
+          <li>Proposes SLOs without referencing consumer lag or data completeness</li>
+          <li>Doesn't know what consumer lag is or why it matters for Kafka</li>
+          <li>Misses the noeviction Redis policy — doesn't understand what it means in practice</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Interviewer notes</div>
+    <div class="notes-card">
+      <p><strong>Framing:</strong> This is a design review, not a gotcha. The candidate is playing the role of a constructive SRE reviewer — not there to block the team but to make the system safer before it ships. Remind them of this if they seem hesitant to criticise.</p>
+      <p><strong>Pacing:</strong> Give them 3–4 minutes to read before expecting them to start. If they are silent, ask "what's the first thing that jumps out at you?" — you want to understand their prioritisation instinct before they've had time to work through everything systematically.</p>
+      <p><strong>The Kafka RF issue:</strong> This should be the first or second thing they raise. If they get to the end of the doc and haven't mentioned it, probe directly: "What happens if the Kafka broker goes down?" — if they still don't connect it to RF=1, that is a significant gap.</p>
+      <p><strong>The subtle issues:</strong> Don't prompt for the in-memory dedup problem or the BigQuery batching issue. These are differentiators. If they find them, dig in — "what does that actually mean for data quality downstream?"</p>
+      <p><strong>Probing questions:</strong> "If you had to approve or reject this for launch today, what would you say?" / "Which of these would wake you up at 3am first?" / "The team says they'll add monitoring post-launch — how would you respond to that?" / "What's consumer lag and how would you alert on it?"</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

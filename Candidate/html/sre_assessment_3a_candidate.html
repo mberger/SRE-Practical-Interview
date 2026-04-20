@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRE Assessment 3a — Kubernetes Manifest Review</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #1a1a1a; background: #f5f4f0; padding: 2rem 1rem; }
+  .page { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 2.5rem 2.5rem 3rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .header { margin-bottom: 2rem; border-bottom: 1px solid #e5e3dc; padding-bottom: 1.5rem; }
+  .company { font-size: 12px; font-weight: 500; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 4px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-red  { background: #fee2e2; color: #991b1b; }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+  .section { margin-bottom: 2rem; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #888; margin-bottom: 8px; }
+  .prompt-box { background: #f9f8f5; border: 1px solid #e5e3dc; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 1.25rem 1.5rem; font-size: 15px; line-height: 1.75; color: #222; margin-bottom: 1rem; }
+  .prompt-box strong { font-weight: 600; }
+  .prompt-box code { background: #eeedea; padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 13px; color: #c0392b; }
+  .instructions { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 0.85rem 1.25rem; font-size: 14px; color: #78350f; margin-bottom: 1.5rem; }
+  .tab-bar { display: flex; gap: 3px; flex-wrap: wrap; }
+  .tab-btn { padding: 6px 14px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid #ddd; border-bottom: none; border-radius: 6px 6px 0 0; background: #f1f0ec; color: #666; user-select: none; }
+  .tab-btn:hover { background: #e8e6e0; }
+  .tab-btn.active { background: #fff; color: #111; border-color: #d0cec8; }
+  .tab-panel { display: none; border: 1px solid #d0cec8; border-radius: 0 8px 8px 8px; background: #fafaf8; padding: 1.25rem 1.5rem; }
+  .tab-panel.active { display: block; }
+  pre { font-family: "SFMono-Regular", "SF Mono", Consolas, monospace; font-size: 12.5px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; color: #334; }
+  .hi   { color: #c0392b; font-weight: 600; }
+  .warn { color: #b45309; }
+  .task-list { padding-left: 1.25rem; }
+  .task-list li { margin-bottom: 6px; font-size: 14px; color: #444; }
+  .task-list li strong { font-weight: 600; color: #111; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="company">SimSpace — SRE Hiring Assessment</div>
+    <h1>Assessment 3a: Kubernetes manifest review</h1>
+    <div class="badges">
+      <span class="badge badge-blue">15 minutes</span>
+      <span class="badge badge-amber">Find bugs + extend</span>
+      <span class="badge badge-red">No internet access</span>
+    </div>
+  </div>
+
+  <div class="instructions"><strong>Instructions:</strong> Work through the manifests below. Narrate your findings out loud — we want to hear your reasoning, not just a list of issues. Ask clarifying questions any time.</div>
+
+  <div class="section">
+    <div class="section-label">Scenario</div>
+    <div class="prompt-box">
+      A junior engineer wrote this Kubernetes manifest for a new <code>payments-api</code> service and opened a PR. It has never been deployed. You are reviewing it before it goes to production.<br><br>
+      <strong>Part 1 (10 min):</strong> Review the manifest. Identify every bug, misconfiguration, and bad practice. For each issue, explain what it would cause in production and how you would fix it.<br><br>
+      <strong>Part 2 (5 min):</strong> The team wants this deployment to be safe to roll out incrementally. Add a <code>PodDisruptionBudget</code> and configure the <code>Deployment</code> strategy so that at least 2 pods are always available during a rollout.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Manifests to review</div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="showTab('deployment', this)">deployment.yaml</button>
+      <button class="tab-btn" onclick="showTab('service', this)">service.yaml</button>
+      <button class="tab-btn" onclick="showTab('hpa', this)">hpa.yaml</button>
+    </div>
+
+    <div id="tab-deployment" class="tab-panel active">
+<pre>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments-api
+  namespace: prod
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: payments-api
+  template:
+    metadata:
+      labels:
+        app: payments-api
+    spec:
+      containers:
+      - name: payments-api
+        image: registry.internal/payments-api:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DB_PASSWORD
+          value: "s3cr3tpassw0rd"
+        - name: PAYMENT_PROVIDER_KEY
+          value: "pk_live_xxxxxxxxxxxxxxxx"
+        - name: LOG_LEVEL
+          value: "info"
+        resources: {}
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 2
+          periodSeconds: 1
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      hostNetwork: true
+      serviceAccountName: default</pre>
+    </div>
+
+    <div id="tab-service" class="tab-panel">
+<pre>apiVersion: v1
+kind: Service
+metadata:
+  name: payments-api
+  namespace: prod
+spec:
+  selector:
+    app: payment-api
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8080
+  type: LoadBalancer</pre>
+    </div>
+
+    <div id="tab-hpa" class="tab-panel">
+<pre>apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: payments-api-hpa
+  namespace: prod
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: payments-api
+  minReplicas: 1
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 90</pre>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">What we want</div>
+    <ul class="task-list">
+      <li><strong>Identify and explain</strong> each bug or bad practice — not just name it, but say what it breaks in production</li>
+      <li><strong>Propose a fix</strong> for each issue (YAML snippet or clear description)</li>
+      <li><strong>Write the PodDisruptionBudget</strong> and update the Deployment rollout strategy for safe incremental rollouts</li>
+    </ul>
+  </div>
+</div>
+<script>
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

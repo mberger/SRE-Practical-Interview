@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRE Assessment 6 — Architecture Review</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #1a1a1a; background: #f5f4f0; padding: 2rem 1rem; }
+  .page { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 2.5rem 2.5rem 3rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .header { margin-bottom: 2rem; border-bottom: 1px solid #e5e3dc; padding-bottom: 1.5rem; }
+  .company { font-size: 12px; font-weight: 500; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 4px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .badge-blue  { background: #dbeafe; color: #1e40af; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+  .section { margin-bottom: 2rem; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #888; margin-bottom: 8px; }
+  .prompt-box { background: #f9f8f5; border: 1px solid #e5e3dc; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 1.25rem 1.5rem; font-size: 15px; line-height: 1.75; color: #222; margin-bottom: 1rem; }
+  .prompt-box strong { font-weight: 600; }
+  .instructions { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 0.85rem 1.25rem; font-size: 14px; color: #78350f; margin-bottom: 1.5rem; }
+  .doc { background: #f9f8f5; border: 1px solid #e5e3dc; border-radius: 8px; padding: 1.5rem 1.75rem; font-size: 14px; line-height: 1.8; margin-bottom: 1.5rem; }
+  .doc-meta { display: flex; gap: 1.5rem; font-size: 12px; color: #888; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .doc h2 { font-size: 15px; font-weight: 600; color: #111; margin: 1.25rem 0 6px; border-bottom: 1px solid #e5e3dc; padding-bottom: 4px; }
+  .doc h2:first-of-type { margin-top: 0; }
+  .doc p { color: #444; margin-bottom: 8px; }
+  .doc p:last-child { margin-bottom: 0; }
+  .doc ul { padding-left: 1.25rem; color: #444; margin-bottom: 8px; }
+  .doc li { margin-bottom: 4px; }
+  .doc code { background: #eeedea; padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; color: #c0392b; }
+  .spec-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+  .spec-table td { padding: 6px 10px; border: 1px solid #e5e3dc; vertical-align: top; color: #444; line-height: 1.6; }
+  .spec-table td:first-child { font-weight: 600; color: #111; white-space: nowrap; width: 150px; background: #f5f4f0; }
+  .diagram-wrap { border: 1px solid #e5e3dc; border-radius: 8px; background: #f9f8f5; padding: 1rem; margin-bottom: 1.5rem; }
+  .diagram-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: #888; margin-bottom: 10px; }
+  svg text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .node-box { fill: #f0f0ec; stroke: #c8c6be; stroke-width: 0.5; }
+  .node-teal { fill: #e1f5ee; stroke: #0f6e56; stroke-width: 0.5; }
+  .node-amber { fill: #faeeda; stroke: #854f0b; stroke-width: 0.5; }
+  .node-purple { fill: #eeedfe; stroke: #534ab7; stroke-width: 0.5; }
+  .node-gray { fill: #f1efe8; stroke: #5f5e5a; stroke-width: 0.5; }
+  .th { font-weight: 600; font-size: 13px; fill: #111; }
+  .ts { font-size: 11px; fill: #666; }
+  .arr { stroke: #888; stroke-width: 1; fill: none; }
+  .alabel { font-size: 10px; fill: #999; }
+  ol.q-list { padding-left: 1.25rem; }
+  ol.q-list li { margin-bottom: 10px; font-size: 14px; color: #444; line-height: 1.7; }
+  ol.q-list li strong { font-weight: 600; color: #111; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="company">SimSpace — SRE Hiring Assessment</div>
+    <h1>Assessment 6: Architecture review</h1>
+    <div class="badges">
+      <span class="badge badge-blue">25 minutes</span>
+      <span class="badge badge-green">No code required</span>
+      <span class="badge badge-amber">Discussion-based</span>
+    </div>
+  </div>
+
+  <div class="instructions"><strong>Instructions:</strong> Think out loud as you read through the doc and diagram. We want to hear your reasoning as you go — what you notice, what questions it raises, what you'd push back on. Ask clarifying questions any time.</div>
+
+  <div class="section">
+    <div class="section-label">Scenario</div>
+    <div class="prompt-box">
+      A team has shared a design doc for a new data ingestion and processing pipeline ahead of a production launch next month. They have asked you, as the SRE on the review panel, to assess it from a reliability, scalability, and operational standpoint.<br><br>
+      <strong>Part 1 (15 min):</strong> Read the design doc and diagram. Identify every reliability, scalability, or operational concern you can find. For each issue explain what it would cause in production and how you would address it.<br><br>
+      <strong>Part 2 (10 min):</strong> The team has asked for your recommendations on SLOs, alerting, and on-call runbooks for this system. What would you define and why?
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Design doc — StreamBridge ingestion pipeline v1.2</div>
+    <div class="doc">
+      <div class="doc-meta">
+        <span>Author: J. Hartley (platform team)</span>
+        <span>Status: Ready for review</span>
+        <span>Last updated: 2026-03-18</span>
+      </div>
+
+      <h2>Overview</h2>
+      <p>StreamBridge is a real-time data ingestion pipeline that collects events from customer-facing applications, processes them through a transformation layer, and writes results to our data warehouse for analytics and downstream consumers. At launch we expect ~8,000 events/sec peak. The system is designed to handle 10× growth over the next 18 months.</p>
+
+      <h2>Architecture summary</h2>
+      <p>Events are ingested via an HTTP endpoint (<code>POST /ingest</code>) exposed by the Collector service. The Collector validates the event schema and writes it synchronously to a Kafka topic (<code>events.raw</code>). A fleet of Processor workers consumes from <code>events.raw</code>, applies transformations (enrichment, deduplication, format normalisation), and writes results to two destinations: the data warehouse (BigQuery) and a Redis cache for low-latency downstream reads.</p>
+      <p>A separate Archiver service subscribes to <code>events.raw</code> and writes all raw events to S3 for long-term storage and replay.</p>
+
+      <h2>Component specifications</h2>
+      <table class="spec-table">
+        <tr><td>Collector</td><td>3 replicas, 500m CPU / 512Mi memory each. Synchronous Kafka write per request. No retry logic — returns 500 to caller on Kafka write failure. Timeout: none configured.</td></tr>
+        <tr><td>Kafka</td><td>Single broker. Topic <code>events.raw</code>: 12 partitions, replication factor 1, retention 24 hours. No dead-letter topic configured.</td></tr>
+        <tr><td>Processor workers</td><td>8 workers, each consuming from all 12 partitions. Auto-scaling disabled. Commit offset after each message. Deduplication uses an in-memory hashset per worker instance, reset on restart.</td></tr>
+        <tr><td>BigQuery writer</td><td>Writes one row per event using individual INSERT statements. No batching. Retries up to 3× on failure with 100ms fixed delay.</td></tr>
+        <tr><td>Redis cache</td><td>Single node, no persistence configured (<code>appendonly no</code>, <code>save ""</code>). TTL: none set on keys. Max memory policy: <code>noeviction</code>.</td></tr>
+        <tr><td>Archiver</td><td>Separate Kafka consumer group. Buffers events in memory and flushes to S3 every 60 seconds. No acknowledgement until S3 write completes.</td></tr>
+        <tr><td>Schema registry</td><td>Shared with 4 other teams. No versioning strategy defined for this pipeline's schemas.</td></tr>
+      </table>
+
+      <h2>Scaling approach</h2>
+      <p>The Collector is horizontally scalable behind a load balancer. For the Processor workers, the team plans to manually scale by adding more worker instances as volume grows. The Kafka broker will be upgraded to a larger instance type if throughput requires it.</p>
+
+      <h2>Error handling</h2>
+      <p>Collector returns HTTP 500 to callers on any internal error. Processor workers log errors and continue processing the next message. BigQuery write failures are retried 3× then the message is skipped with a log entry. There is no alerting configured on error rates or lag.</p>
+
+      <h2>Monitoring</h2>
+      <p>Basic infrastructure metrics (CPU, memory, disk) are collected via the platform's default monitoring stack. No application-level metrics are instrumented yet. The team plans to add dashboards post-launch.</p>
+
+      <h2>Deployment</h2>
+      <p>All components deployed to the shared Kubernetes cluster. No resource limits set on Processor workers (to avoid throttling during bursts). Rolling updates will be used for all components.</p>
+
+      <h2>Security</h2>
+      <p>The <code>POST /ingest</code> endpoint is authenticated via API key passed in the <code>X-API-Key</code> header. Keys are hardcoded in the Collector deployment manifest. No rate limiting on the ingest endpoint.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Architecture diagram — StreamBridge v1.2 data flow</div>
+    <div class="diagram-wrap">
+      <svg width="100%" viewBox="0 0 680 500" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>StreamBridge pipeline architecture</title>
+        <desc>Events flow from clients through Collector to Kafka, then to Processor workers which write to BigQuery and Redis. Archiver writes to S3. Schema registry is shared.</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- Clients -->
+        <rect x="20" y="215" width="90" height="44" rx="8" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.5"/>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#111" x="65" y="237" text-anchor="middle" dominant-baseline="central">Clients</text>
+
+        <!-- Collector -->
+        <rect x="160" y="190" width="122" height="96" rx="8" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#085041" x="221" y="216" text-anchor="middle" dominant-baseline="central">Collector</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#0f6e56" x="221" y="234" text-anchor="middle" dominant-baseline="central">3 replicas</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#0f6e56" x="221" y="250" text-anchor="middle" dominant-baseline="central">No timeout</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#0f6e56" x="221" y="266" text-anchor="middle" dominant-baseline="central">No rate limit</text>
+
+        <!-- Kafka -->
+        <rect x="336" y="178" width="130" height="116" rx="8" fill="#faeeda" stroke="#854f0b" stroke-width="0.5"/>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#633806" x="401" y="204" text-anchor="middle" dominant-baseline="central">Kafka</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#854f0b" x="401" y="222" text-anchor="middle" dominant-baseline="central">1 broker, RF=1</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#854f0b" x="401" y="238" text-anchor="middle" dominant-baseline="central">24h retention</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#854f0b" x="401" y="254" text-anchor="middle" dominant-baseline="central">No DLQ</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#854f0b" x="401" y="270" text-anchor="middle" dominant-baseline="central">12 partitions</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#854f0b" x="401" y="286" text-anchor="middle" dominant-baseline="central">No versioning</text>
+
+        <!-- Processor -->
+        <rect x="336" y="48" width="130" height="88" rx="8" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#085041" x="401" y="74" text-anchor="middle" dominant-baseline="central">Processor</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#0f6e56" x="401" y="92" text-anchor="middle" dominant-baseline="central">8 workers, no autoscale</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#0f6e56" x="401" y="108" text-anchor="middle" dominant-baseline="central">In-memory dedup</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#0f6e56" x="401" y="124" text-anchor="middle" dominant-baseline="central">No resource limits</text>
+
+        <!-- Archiver -->
+        <rect x="336" y="342" width="130" height="64" rx="8" fill="#e1f5ee" stroke="#0f6e56" stroke-width="0.5"/>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#085041" x="401" y="366" text-anchor="middle" dominant-baseline="central">Archiver</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#0f6e56" x="401" y="384" text-anchor="middle" dominant-baseline="central">60s memory flush to S3</text>
+
+        <!-- BigQuery -->
+        <rect x="526" y="34" width="132" height="56" rx="8" fill="#eeedfe" stroke="#534ab7" stroke-width="0.5"/>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#3c3489" x="592" y="56" text-anchor="middle" dominant-baseline="central">BigQuery</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#534ab7" x="592" y="74" text-anchor="middle" dominant-baseline="central">1 INSERT per event</text>
+
+        <!-- Redis -->
+        <rect x="526" y="112" width="132" height="68" rx="8" fill="#eeedfe" stroke="#534ab7" stroke-width="0.5"/>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#3c3489" x="592" y="136" text-anchor="middle" dominant-baseline="central">Redis</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#534ab7" x="592" y="154" text-anchor="middle" dominant-baseline="central">Single node, no TTL</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#534ab7" x="592" y="170" text-anchor="middle" dominant-baseline="central">noeviction policy</text>
+
+        <!-- S3 -->
+        <rect x="526" y="352" width="132" height="44" rx="8" fill="#eeedfe" stroke="#534ab7" stroke-width="0.5"/>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#3c3489" x="592" y="370" text-anchor="middle" dominant-baseline="central">S3</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#534ab7" x="592" y="386" text-anchor="middle" dominant-baseline="central">Long-term archive</text>
+
+        <!-- Schema registry -->
+        <rect x="526" y="220" width="132" height="68" rx="8" fill="#f1efe8" stroke="#5f5e5a" stroke-width="0.5"/>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#444441" x="592" y="244" text-anchor="middle" dominant-baseline="central">Schema registry</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#5f5e5a" x="592" y="262" text-anchor="middle" dominant-baseline="central">Shared, 4 teams</text>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#5f5e5a" x="592" y="278" text-anchor="middle" dominant-baseline="central">No versioning</text>
+
+        <!-- Arrows -->
+        <line x1="110" y1="237" x2="158" y2="237" stroke="#888" stroke-width="1" fill="none" marker-end="url(#arr)"/>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#999" x="130" y="230" text-anchor="middle">POST</text>
+
+        <line x1="282" y1="237" x2="334" y2="237" stroke="#888" stroke-width="1" fill="none" marker-end="url(#arr)"/>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#999" x="308" y="230" text-anchor="middle">sync write</text>
+
+        <line x1="401" y1="178" x2="401" y2="138" stroke="#888" stroke-width="1" fill="none" marker-end="url(#arr)"/>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#999" x="416" y="162" text-anchor="start">consume</text>
+
+        <line x1="401" y1="342" x2="401" y2="298" stroke="#888" stroke-width="1" fill="none" marker-end="url(#arr)"/>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#999" x="416" y="324" text-anchor="start">consume</text>
+
+        <path d="M466 84 L524 62" stroke="#888" stroke-width="1" fill="none" marker-end="url(#arr)"/>
+        <path d="M466 116 L524 146" stroke="#888" stroke-width="1" fill="none" marker-end="url(#arr)"/>
+
+        <line x1="466" y1="374" x2="524" y2="374" stroke="#888" stroke-width="1" fill="none" marker-end="url(#arr)"/>
+
+        <path d="M466 100 L498 100 L498 254 L524 254" stroke="#888" stroke-width="1" fill="none" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#999" x="503" y="198" text-anchor="start">reads</text>
+
+        <text font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#aaa" x="340" y="468" text-anchor="middle" dominant-baseline="central">StreamBridge v1.2 — data flow overview</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Work through these questions</div>
+    <ol class="q-list">
+      <li><strong>What are the most critical reliability risks</strong> in this design — the things most likely to cause data loss or outages in production?</li>
+      <li><strong>What scalability problems</strong> will this system hit as volume grows, and which will appear first?</li>
+      <li><strong>What operational concerns</strong> would make this system painful to run on-call?</li>
+      <li><strong>What would you require the team to fix</strong> before approving this for production launch?</li>
+      <li><strong>What SLOs, alerts, and runbook entries</strong> would you define for this system?</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

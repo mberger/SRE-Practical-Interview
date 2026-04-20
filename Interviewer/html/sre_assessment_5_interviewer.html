@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRE Assessment 5 — Interviewer Guide</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #1a1a1a; background: #f5f4f0; padding: 2rem 1rem; }
+  .page { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 2.5rem 2.5rem 3rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .header { margin-bottom: 2rem; border-bottom: 1px solid #e5e3dc; padding-bottom: 1.5rem; }
+  .company { font-size: 12px; font-weight: 500; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 4px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .badge-orange { background: #ffedd5; color: #9a3412; }
+  .badge-gray   { background: #f1f0ec; color: #555; }
+  .confidential-bar { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 0.85rem 1.25rem; font-size: 14px; color: #9a3412; margin-bottom: 1.5rem; font-weight: 500; }
+  .section { margin-bottom: 2rem; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #888; margin-bottom: 10px; }
+  code { background: #eeedea; padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.5px; color: #c0392b; }
+  .answer-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+  .answer-card h3 { font-size: 15px; font-weight: 600; color: #14532d; margin-bottom: 8px; }
+  .answer-card p { font-size: 14px; color: #1a2e1a; line-height: 1.75; margin-bottom: 8px; }
+  .answer-card p:last-child { margin-bottom: 0; }
+  .answer-card ul, .answer-card ol { padding-left: 1.25rem; margin-top: 4px; margin-bottom: 8px; }
+  .answer-card li { font-size: 14px; color: #1a2e1a; margin-bottom: 4px; line-height: 1.7; }
+  .answer-card strong { font-weight: 600; }
+  .slo-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  .slo-table th { background: #e8f5ef; color: #14532d; font-weight: 600; padding: 6px 10px; text-align: left; border: 1px solid #bbf7d0; }
+  .slo-table td { padding: 6px 10px; border: 1px solid #bbf7d0; color: #1a2e1a; vertical-align: top; line-height: 1.6; }
+  .slo-table tr:nth-child(even) td { background: #f6fef9; }
+  .rubric-wrap { border: 1px solid #e0ded8; border-radius: 8px; overflow: hidden; margin-bottom: 1rem; }
+  .rubric-header-row { display: grid; grid-template-columns: 2fr 0.5fr 3fr; gap: 1rem; background: #f5f4f0; padding: 0.6rem 1rem; border-bottom: 1px solid #e0ded8; }
+  .rubric-header-row span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #888; }
+  .rubric-row { display: grid; grid-template-columns: 2fr 0.5fr 3fr; gap: 1rem; align-items: start; padding: 0.85rem 1rem; border-bottom: 1px solid #f0ede8; font-size: 14px; }
+  .rubric-row:nth-child(even) { background: #fafaf8; }
+  .rubric-row:last-child { border-bottom: none; }
+  .rubric-row strong { font-weight: 600; color: #111; }
+  .pts { font-weight: 700; color: #1e40af; font-size: 15px; }
+  .total-row { text-align: right; font-size: 14px; color: #888; padding: 8px 4px 0; }
+  .total-row strong { font-size: 18px; color: #111; font-weight: 700; }
+  .flags-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .flag-card { border-radius: 8px; padding: 1rem 1.25rem; font-size: 14px; line-height: 1.7; }
+  .flag-card.green { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .flag-card.red   { background: #fef2f2; border: 1px solid #fecaca; }
+  .flag-card h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .flag-card.green h3 { color: #15803d; }
+  .flag-card.red   h3 { color: #b91c1c; }
+  .flag-card ul { padding-left: 1.1rem; }
+  .flag-card li { margin-bottom: 4px; color: #333; }
+  .notes-card { background: #fafaf8; border: 1px solid #e5e3dc; border-radius: 8px; padding: 1.25rem 1.5rem; font-size: 14px; color: #444; line-height: 1.75; }
+  .notes-card p { margin-bottom: 10px; }
+  .notes-card p:last-child { margin-bottom: 0; }
+  .notes-card strong { font-weight: 600; color: #111; }
+  .score-box { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .score-tier { border-radius: 6px; padding: 4px 14px; font-size: 13px; font-weight: 500; }
+  .tier-strong { background: #f0fdf4; color: #14532d; border: 1px solid #bbf7d0; }
+  .tier-good   { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+  .tier-weak   { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+  .tier-fail   { background: #fef2f2; color: #7f1d1d; border: 1px solid #fecaca; }
+  hr { border: none; border-top: 1px solid #e5e3dc; margin: 2rem 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="company">SimSpace — SRE Hiring Assessment</div>
+    <h1>Assessment 5: Interviewer guide</h1>
+    <div class="badges">
+      <span class="badge badge-orange">Confidential — do not share with candidate</span>
+      <span class="badge badge-gray">Assessment 5 of 5</span>
+    </div>
+  </div>
+
+  <div class="confidential-bar">Answer key, rubric, and scoring guidance. Keep off-screen during the candidate session. This is a discussion — probe and follow up throughout, don't wait until the end.</div>
+
+  <div class="section">
+    <div class="section-label">Answer key — what a strong candidate covers</div>
+
+    <div class="answer-card">
+      <h3>Q1 — What story is the data telling?</h3>
+      <p><strong>The critical read:</strong> p50 latency is stable at 188ms while p99 has spiked to 2,840ms. This means the majority of requests are completely unaffected — only a subset of requests is slow. This immediately narrows the investigation: it is not a broad infrastructure failure, not a cluster-wide resource issue, and not a general DB problem. It is something affecting a specific request type or a specific downstream dependency.</p>
+      <p><strong>The logs confirm it:</strong> Every error in the log sample is the same — <code>inventory-svc did not respond within 2000ms</code>. The cause is almost certainly inventory-svc being slow or unavailable. The happy path requests (GET /orders, some POST /orders) are completing normally at 142–156ms.</p>
+      <p><strong>Secondary concern:</strong> DB connection pool at 89–91% is a warning sign. Slow inventory-svc calls may be holding DB connections open for longer than usual, gradually exhausting the pool. This is a consequence, not the root cause — but it will become its own problem if not addressed.</p>
+      <p><strong>What we still don't know:</strong> Why is inventory-svc slow? Is it a network issue, an inventory-svc deployment, inventory-svc's own DB, or an external dependency of inventory-svc? There is no inventory-svc panel on this dashboard.</p>
+    </div>
+
+    <div class="answer-card">
+      <h3>Q2 — What's missing from this dashboard?</h3>
+      <ul>
+        <li><strong>Downstream service metrics</strong> — no latency, error rate, or throughput panel for inventory-svc, payments-svc, or any other dependency</li>
+        <li><strong>Distributed traces</strong> — without traces you cannot see which span is slow inside a request; logs give you the symptom but not the full call tree</li>
+        <li><strong>Per-endpoint breakdown</strong> — the dashboard aggregates all routes; you cannot see whether POST /orders and GET /orders behave differently</li>
+        <li><strong>DB query latency and slow query log</strong> — connection pool saturation is visible but query-level performance is not</li>
+        <li><strong>Memory utilisation</strong> — CPU is shown but not memory; important for diagnosing GC pressure or leak patterns</li>
+        <li><strong>Error budget / SLO burn rate</strong> — no way to understand impact relative to reliability targets</li>
+        <li><strong>Saturation metrics for inventory-svc</strong> — even a basic health panel for the dependency would have surfaced the issue immediately</li>
+        <li><strong>Synthetic/canary monitoring</strong> — proactive test orders that run on a schedule would detect this without waiting for real customer impact</li>
+      </ul>
+    </div>
+
+    <div class="answer-card">
+      <h3>Q3 — What's wrong with the current alerting?</h3>
+      <ul>
+        <li><strong>Error rate alert is too blunt</strong> — a single threshold on aggregate error rate with no per-endpoint or per-cause breakdown means you know something is wrong but not what</li>
+        <li><strong>Latency alert is p99 only</strong> — p95 or p90 degradation would not fire this alert; problems can smoulder for a long time before reaching the p99 threshold</li>
+        <li><strong>No alert on downstream service health</strong> — if there had been an inventory-svc latency alert, this incident would have been caught at the cause, not the symptom</li>
+        <li><strong>No DB connection pool alert</strong> — pool saturation is visible in logs but there is no alert; at 100% the service would start rejecting requests entirely</li>
+        <li><strong>No alert on error budget burn rate</strong> — threshold alerting tells you when you are breaching right now; burn rate alerting tells you when you are on track to exhaust your error budget within a defined window, which is far more actionable</li>
+        <li><strong>The latency alert is still pending</strong> — a 2,840ms p99 that has been climbing for 13 minutes has not yet fired because of the pending delay; the threshold or duration configuration is too conservative for a payments-adjacent service</li>
+      </ul>
+    </div>
+
+    <div class="answer-card">
+      <h3>Q4 — SLO definition</h3>
+      <p>A strong answer proposes at minimum two SLIs with targets, a measurement window, and mentions error budgets.</p>
+      <table class="slo-table">
+        <tr>
+          <th>SLI</th><th>Target</th><th>Measurement window</th><th>Rationale</th>
+        </tr>
+        <tr>
+          <td>Availability — % of POST /orders requests returning 2xx</td>
+          <td>99.9%</td>
+          <td>Rolling 28 days</td>
+          <td>Orders are revenue-generating. 99.9% allows ~43 min downtime/month. 99.99% would be aspirational without reliability investment first.</td>
+        </tr>
+        <tr>
+          <td>Latency — % of POST /orders requests completing in &lt;500ms</td>
+          <td>95%</td>
+          <td>Rolling 28 days</td>
+          <td>Based on current p50 of 188ms; 500ms gives headroom. Measure at p95 not p99 to catch degradation earlier.</td>
+        </tr>
+        <tr>
+          <td>Availability — % of GET /orders requests returning 2xx</td>
+          <td>99.95%</td>
+          <td>Rolling 28 days</td>
+          <td>Read path is less critical than write; slightly higher target acceptable.</td>
+        </tr>
+      </table>
+      <p style="margin-top:10px"><strong>Error budget:</strong> At 99.9% availability over 28 days, the error budget is 0.1% of requests — roughly 43 minutes of complete outage equivalent. Burn rate alerting: alert when consuming the budget at 14× normal rate (would exhaust in 2 hours), page when consuming at 6× (would exhaust in 5 hours).</p>
+    </div>
+
+    <div class="answer-card">
+      <h3>Q5 — 30-day observability roadmap</h3>
+      <p><strong>Week 1 — stop the bleeding:</strong> Add downstream service latency panels for all five dependencies. Add DB connection pool alert. Fix the inventory-svc timeout issue. Add error budget dashboard.</p>
+      <p><strong>Week 2 — add depth:</strong> Instrument distributed tracing (OpenTelemetry). Add per-endpoint latency and error rate breakdown. Implement burn rate alerting against the SLOs defined above.</p>
+      <p><strong>Week 3 — add proactive signals:</strong> Synthetic monitoring — a canary order placed every 60 seconds against a staging or shadow environment. Alert if the canary fails before real customers are affected.</p>
+      <p><strong>Week 4 — make it durable:</strong> SLO review cadence with the team. Runbook for each alert that fires. On-call rotation review — are the right people paged for the right alerts?</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Scoring rubric</div>
+    <div class="rubric-wrap">
+      <div class="rubric-header-row">
+        <span>Criterion</span><span>Points</span><span>What good looks like</span>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Data interpretation</strong></div>
+        <div class="pts">20</div>
+        <div>Reads the p50/p99 split correctly — understands that stable p50 + spiking p99 means only a subset of requests is affected. Connects the log errors to inventory-svc as the likely cause. Notes DB pool pressure as secondary.</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Identifying gaps</strong></div>
+        <div class="pts">20</div>
+        <div>Calls out missing downstream service panels, absence of distributed traces, no per-endpoint breakdown, no memory metrics, no synthetic monitoring. Prioritises rather than listing exhaustively.</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Alert critique</strong></div>
+        <div class="pts">20</div>
+        <div>Notes the latency alert is p99-only and too slow to fire. Flags missing downstream service alerts and DB pool alert. Raises burn rate alerting as superior to threshold alerting for SLO-driven teams.</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>SLO definition</strong></div>
+        <div class="pts">25</div>
+        <div>Proposes at least two SLIs. Sets realistic targets with justification. Defines measurement window (rolling 28 days preferred). Mentions error budget and burn rate. Does not just copy the existing alert thresholds into an SLO.</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>30-day roadmap</strong></div>
+        <div class="pts">15</div>
+        <div>Prioritises downstream service visibility and tracing first. Shows understanding of the difference between debugging tools (traces, logs) and reliability signals (SLOs, burn rates, synthetics). Has a sequenced plan, not just a wishlist.</div>
+      </div>
+    </div>
+    <div class="total-row">Total: <strong>100 points</strong></div>
+    <div class="score-box">
+      <span class="score-tier tier-strong">85–100: Strong hire</span>
+      <span class="score-tier tier-good">65–84: Good, probe gaps</span>
+      <span class="score-tier tier-weak">45–64: Weak, discuss with panel</span>
+      <span class="score-tier tier-fail">&lt;45: No hire</span>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Signal flags</div>
+    <div class="flags-grid">
+      <div class="flag-card green">
+        <h3>Green flags</h3>
+        <ul>
+          <li>Immediately calls out the p50/p99 divergence as the most important signal</li>
+          <li>Asks for distributed traces before anything else</li>
+          <li>Notes the DB pool pressure is likely a consequence of slow inventory-svc calls, not the root cause</li>
+          <li>Proposes burn rate alerting rather than just threshold alerting</li>
+          <li>Proposes synthetic monitoring unprompted</li>
+          <li>Justifies SLO targets with reference to current performance baseline and business context</li>
+          <li>Prioritises the 30-day plan rather than just listing everything</li>
+        </ul>
+      </div>
+      <div class="flag-card red">
+        <h3>Red flags</h3>
+        <ul>
+          <li>Misses the p50/p99 divergence — treats the latency spike as affecting all requests</li>
+          <li>Does not connect the log errors to inventory-svc as the cause</li>
+          <li>Proposes SLO targets without any justification or reference to current baselines</li>
+          <li>Cannot explain what an error budget is or how burn rate alerting works</li>
+          <li>30-day plan is a flat wishlist with no prioritisation or sequencing</li>
+          <li>Does not mention distributed tracing as a gap</li>
+          <li>Treats more alerts as automatically better observability</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Interviewer notes</div>
+    <div class="notes-card">
+      <p><strong>The key read to test early:</strong> Within the first 2 minutes, ask "what's the single most important thing this dashboard is telling you?" A strong candidate will immediately say something about the p50 being stable while p99 is spiking. A weak candidate will go straight to the firing alert without reading the data.</p>
+      <p><strong>On the SLO question:</strong> There are no wrong targets — what matters is that they can justify the number. Push back on whatever they propose: "Why 99.9% and not 99.99%?" A strong candidate will explain the cost/complexity tradeoff and reference the error budget implications. A weak candidate will shrug or say "it seemed reasonable."</p>
+      <p><strong>On burn rate alerting:</strong> If they don't mention it, ask directly: "How would you know you're on track to exhaust your error budget before it happens?" This is a reliable differentiator between candidates who understand SRE practice and those who know the vocabulary.</p>
+      <p><strong>Probing questions:</strong> "If you could only add one thing to this dashboard today, what would it be and why?" / "How would you decide what your latency SLO threshold should be — where does that number come from?" / "What's the difference between an SLI and an SLO and why does it matter?"</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

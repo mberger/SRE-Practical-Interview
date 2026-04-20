@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRE Assessment 2 — Interviewer Guide</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #1a1a1a; background: #f5f4f0; padding: 2rem 1rem; }
+  .page { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 2.5rem 2.5rem 3rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .header { margin-bottom: 2rem; border-bottom: 1px solid #e5e3dc; padding-bottom: 1.5rem; }
+  .company { font-size: 12px; font-weight: 500; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 4px; }
+  h2 { font-size: 16px; font-weight: 600; color: #111; margin-bottom: 10px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .badge-orange { background: #ffedd5; color: #9a3412; }
+  .badge-gray   { background: #f1f0ec; color: #555; }
+  .confidential-bar { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 0.85rem 1.25rem; font-size: 14px; color: #9a3412; margin-bottom: 1.5rem; font-weight: 500; }
+  .section { margin-bottom: 2rem; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #888; margin-bottom: 10px; }
+  code { background: #eeedea; padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.5px; color: #c0392b; }
+  pre { font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; line-height: 1.7; white-space: pre-wrap; background: #1e1e1e; border-radius: 8px; padding: 1.25rem; color: #d4d4d4; margin-top: 8px; overflow-x: auto; }
+  pre .kw  { color: #569cd6; }
+  pre .fn  { color: #dcdcaa; }
+  pre .st  { color: #ce9178; }
+  pre .cm  { color: #6a9955; }
+  pre .nm  { color: #b5cea8; }
+  .answer-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+  .answer-card h3 { font-size: 15px; font-weight: 600; color: #14532d; margin-bottom: 8px; }
+  .answer-card p { font-size: 14px; color: #1a2e1a; line-height: 1.75; margin-bottom: 8px; }
+  .answer-card p:last-child { margin-bottom: 0; }
+  .answer-card ul { padding-left: 1.25rem; margin-top: 4px; }
+  .answer-card li { font-size: 14px; color: #1a2e1a; margin-bottom: 4px; line-height: 1.7; }
+  .answer-card strong { font-weight: 600; }
+  .working-card { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+  .working-card h3 { font-size: 15px; font-weight: 600; color: #1e3a8a; margin-bottom: 8px; }
+  .working-card p { font-size: 14px; color: #1e3a8a; line-height: 1.75; margin-bottom: 6px; }
+  .working-card table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; font-family: "SFMono-Regular", Consolas, monospace; }
+  .working-card th { background: #dbeafe; color: #1e3a8a; font-weight: 600; padding: 5px 8px; border: 1px solid #bfdbfe; text-align: left; }
+  .working-card td { padding: 4px 8px; border: 1px solid #bfdbfe; color: #1e3a8a; }
+  .working-card td.err { color: #c0392b; font-weight: 600; }
+  .rubric-wrap { border: 1px solid #e0ded8; border-radius: 8px; overflow: hidden; margin-bottom: 1rem; }
+  .rubric-header-row { display: grid; grid-template-columns: 2fr 0.5fr 3fr; gap: 1rem; background: #f5f4f0; padding: 0.6rem 1rem; border-bottom: 1px solid #e0ded8; }
+  .rubric-header-row span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #888; }
+  .rubric-row { display: grid; grid-template-columns: 2fr 0.5fr 3fr; gap: 1rem; align-items: start; padding: 0.85rem 1rem; border-bottom: 1px solid #f0ede8; font-size: 14px; }
+  .rubric-row:nth-child(even) { background: #fafaf8; }
+  .rubric-row:last-child { border-bottom: none; }
+  .rubric-row strong { font-weight: 600; color: #111; }
+  .pts { font-weight: 700; color: #1e40af; font-size: 15px; }
+  .total-row { text-align: right; font-size: 14px; color: #888; padding: 8px 4px 0; }
+  .total-row strong { font-size: 18px; color: #111; font-weight: 700; }
+  .flags-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .flag-card { border-radius: 8px; padding: 1rem 1.25rem; font-size: 14px; line-height: 1.7; }
+  .flag-card.green { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .flag-card.red   { background: #fef2f2; border: 1px solid #fecaca; }
+  .flag-card h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .flag-card.green h3 { color: #15803d; }
+  .flag-card.red   h3 { color: #b91c1c; }
+  .flag-card ul { padding-left: 1.1rem; }
+  .flag-card li { margin-bottom: 4px; color: #333; }
+  .notes-card { background: #fafaf8; border: 1px solid #e5e3dc; border-radius: 8px; padding: 1.25rem 1.5rem; font-size: 14px; color: #444; line-height: 1.75; }
+  .notes-card p { margin-bottom: 10px; }
+  .notes-card p:last-child { margin-bottom: 0; }
+  .notes-card strong { font-weight: 600; color: #111; }
+  .score-box { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .score-tier { border-radius: 6px; padding: 4px 14px; font-size: 13px; font-weight: 500; }
+  .tier-strong { background: #f0fdf4; color: #14532d; border: 1px solid #bbf7d0; }
+  .tier-good   { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+  .tier-weak   { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+  .tier-fail   { background: #fef2f2; color: #7f1d1d; border: 1px solid #fecaca; }
+  hr { border: none; border-top: 1px solid #e5e3dc; margin: 2rem 0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="company">SimSpace — SRE Hiring Assessment</div>
+    <h1>Assessment 2: Interviewer guide</h1>
+    <div class="badges">
+      <span class="badge badge-orange">Confidential — do not share with candidate</span>
+      <span class="badge badge-gray">Assessment 2 of 6</span>
+    </div>
+  </div>
+
+  <div class="confidential-bar">Answer key, expected output working, reference solution, rubric, and scoring guidance. Keep off-screen during the candidate session.</div>
+
+  <div class="section">
+    <div class="section-label">Expected output working</div>
+    <div class="working-card">
+      <h3>How the correct answer is calculated</h3>
+      <p>Latest timestamp in the log: <code>2026-03-24T09:13:31Z</code><br>
+      Window start (5 min back): <code>2026-03-24T09:08:31Z</code></p>
+      <p>Requests with ts &gt;= 09:08:31Z — 26 total. Of those, status &gt;= 500:</p>
+      <table>
+        <tr><th>Timestamp</th><th>Path</th><th>Status</th></tr>
+        <tr><td>09:09:04Z</td><td>/api/v1/reports</td><td class="err">500</td></tr>
+        <tr><td>09:09:19Z</td><td>/api/v1/reports</td><td class="err">500</td></tr>
+        <tr><td>09:09:50Z</td><td>/api/v1/reports</td><td class="err">503</td></tr>
+        <tr><td>09:10:24Z</td><td>/api/v1/reports</td><td class="err">500</td></tr>
+        <tr><td>09:11:03Z</td><td>/api/v1/reports</td><td class="err">500</td></tr>
+        <tr><td>09:11:33Z</td><td>/api/v1/reports</td><td class="err">502</td></tr>
+        <tr><td>09:12:01Z</td><td>/api/v1/reports</td><td class="err">500</td></tr>
+        <tr><td>09:12:55Z</td><td>/api/v1/reports</td><td class="err">500</td></tr>
+      </table>
+      <p style="margin-top:10px">8 errors / 26 total = <strong>30.8%</strong> — exceeds 10% threshold.</p>
+      <p><strong>Correct output:</strong> <code>ALERT: error rate 30.8% (8/26 requests) exceeds threshold 10% [window: 5m]</code></p>
+      <p>Note: the window boundary is inclusive — a request at exactly 09:08:31Z is included. Candidates who use strictly-greater-than will get 25 total and 30.8% still fires; accept both.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Reference solution — Python</div>
+<pre><span class="kw">import</span> argparse
+<span class="kw">import</span> json
+<span class="kw">import</span> sys
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime, timezone, timedelta
+
+
+<span class="kw">def</span> <span class="fn">parse_args</span>():
+    parser = argparse.<span class="fn">ArgumentParser</span>(description=<span class="st">"Check error rate in access log"</span>)
+    parser.<span class="fn">add_argument</span>(<span class="st">"--log"</span>, default=<span class="st">"/var/log/app/access.log"</span>)
+    parser.<span class="fn">add_argument</span>(<span class="st">"--window"</span>, type=int, default=<span class="st">5</span>, help=<span class="st">"Look-back window in minutes"</span>)
+    parser.<span class="fn">add_argument</span>(<span class="st">"--threshold"</span>, type=float, default=<span class="st">10.0</span>, help=<span class="st">"Error rate %% to alert on"</span>)
+    <span class="kw">return</span> parser.<span class="fn">parse_args</span>()
+
+
+<span class="kw">def</span> <span class="fn">parse_ts</span>(ts_str):
+    <span class="kw">return</span> datetime.<span class="fn">fromisoformat</span>(ts_str.<span class="fn">replace</span>(<span class="st">"Z"</span>, <span class="st">"+00:00"</span>))
+
+
+<span class="kw">def</span> <span class="fn">main</span>():
+    args = <span class="fn">parse_args</span>()
+
+    <span class="cm"># First pass: find the latest timestamp to use as "now"</span>
+    latest_ts = <span class="kw">None</span>
+    <span class="kw">try</span>:
+        <span class="kw">with</span> <span class="fn">open</span>(args.log) <span class="kw">as</span> f:
+            <span class="kw">for</span> line <span class="kw">in</span> f:
+                <span class="kw">try</span>:
+                    record = json.<span class="fn">loads</span>(line)
+                    ts = <span class="fn">parse_ts</span>(record[<span class="st">"ts"</span>])
+                    <span class="kw">if</span> latest_ts <span class="kw">is None or</span> ts > latest_ts:
+                        latest_ts = ts
+                <span class="kw">except</span> (json.JSONDecodeError, KeyError, ValueError):
+                    <span class="kw">continue</span>
+    <span class="kw">except</span> FileNotFoundError:
+        <span class="fn">print</span>(<span class="st">f"ERROR: log file not found: {args.log}"</span>, file=sys.stderr)
+        sys.<span class="fn">exit</span>(<span class="nm">2</span>)
+
+    <span class="kw">if</span> latest_ts <span class="kw">is None</span>:
+        <span class="fn">print</span>(<span class="st">f"OK: no parseable entries in log [window: {args.window}m]"</span>)
+        sys.<span class="fn">exit</span>(<span class="nm">0</span>)
+
+    window_start = latest_ts - timedelta(minutes=args.window)
+
+    <span class="cm"># Second pass: count requests in window</span>
+    total = <span class="nm">0</span>
+    errors = <span class="nm">0</span>
+    <span class="kw">with</span> <span class="fn">open</span>(args.log) <span class="kw">as</span> f:
+        <span class="kw">for</span> line <span class="kw">in</span> f:
+            <span class="kw">try</span>:
+                record = json.<span class="fn">loads</span>(line)
+                ts = <span class="fn">parse_ts</span>(record[<span class="st">"ts"</span>])
+                <span class="kw">if</span> ts < window_start:
+                    <span class="kw">continue</span>
+                total += <span class="nm">1</span>
+                <span class="kw">if</span> record[<span class="st">"status"</span>] >= <span class="nm">500</span>:
+                    errors += <span class="nm">1</span>
+            <span class="kw">except</span> (json.JSONDecodeError, KeyError, ValueError):
+                <span class="kw">continue</span>
+
+    <span class="kw">if</span> total == <span class="nm">0</span>:
+        <span class="fn">print</span>(<span class="st">f"OK: no requests in window [window: {args.window}m]"</span>)
+        sys.<span class="fn">exit</span>(<span class="nm">0</span>)
+
+    rate = (errors / total) * <span class="nm">100</span>
+    label = <span class="st">f"{rate:.1f}% ({errors}/{total} requests)"</span>
+    window_label = <span class="st">f"[window: {args.window}m]"</span>
+
+    <span class="kw">if</span> rate >= args.threshold:
+        <span class="fn">print</span>(<span class="st">f"ALERT: error rate {label} exceeds threshold {args.threshold:.0f}% {window_label}"</span>)
+        sys.<span class="fn">exit</span>(<span class="nm">1</span>)
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(<span class="st">f"OK: error rate {label} within threshold {args.threshold:.0f}% {window_label}"</span>)
+        sys.<span class="fn">exit</span>(<span class="nm">0</span>)
+
+
+<span class="kw">if</span> __name__ == <span class="st">"__main__"</span>:
+    <span class="fn">main</span>()</pre>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Key design decisions to discuss with the candidate</div>
+
+    <div class="answer-card">
+      <h3>Two-pass vs one-pass approach</h3>
+      <p>The reference solution does two passes — one to find the latest timestamp, one to count. A clever candidate may do it in one pass by collecting all entries and computing the window after. Both are correct. The two-pass approach is more memory-efficient for large files. A one-pass approach that stores everything in a list is a red flag for large file handling.</p>
+      <p>An even better solution for very large files would read from the tail backwards (since logs are time-ordered) and stop once timestamps fall outside the window. Full marks if they mention this.</p>
+    </div>
+
+    <div class="answer-card">
+      <h3>Exit codes</h3>
+      <p>A production-grade script exits with code 1 on ALERT and 0 on OK. This allows cron, Nagios, Prometheus, and other monitoring systems to use the exit code as a signal without parsing stdout. Candidates who add this unprompted show real operational experience. If they miss it, ask: "how would a cron job or monitoring agent know whether to page someone based on this script's output?"</p>
+    </div>
+
+    <div class="answer-card">
+      <h3>The malformed line</h3>
+      <p>The log contains one intentionally malformed line: <code>MALFORMED LINE - this should be skipped gracefully</code>. A correct solution wraps JSON parsing in a try/except and continues. Watch for candidates who either crash on it or silently produce wrong counts — both are problems. Ask them to walk you through what happens when their script hits that line.</p>
+    </div>
+
+    <div class="answer-card">
+      <h3>datetime.now() vs latest log timestamp</h3>
+      <p>Using <code>datetime.now()</code> makes the script non-deterministic and untestable — running it against the same log file at different times gives different results. The correct approach anchors "now" to the latest timestamp in the log. This is a key differentiator: candidates who get this without prompting have written real monitoring tooling before. If they use <code>datetime.now()</code>, ask: "what happens if you run this script against a log from yesterday?"</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Scoring rubric</div>
+    <div class="rubric-wrap">
+      <div class="rubric-header-row">
+        <span>Criterion</span><span>Points</span><span>What good looks like</span>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Correctness</strong></div>
+        <div class="pts">30</div>
+        <div>Script runs and produces the correct ALERT output for the given log. Error count (8) and total (26) match expected. Output format matches spec.</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Argument handling</strong></div>
+        <div class="pts">15</div>
+        <div>Uses <code>argparse</code> or equivalent. Both <code>--window</code> and <code>--threshold</code> configurable with correct defaults. <code>--help</code> produces useful output.</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Edge case handling</strong></div>
+        <div class="pts">20</div>
+        <div>Skips malformed lines without crashing. Handles zero requests in window gracefully. Handles missing log file with a useful stderr message and non-zero exit.</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Memory / performance</strong></div>
+        <div class="pts">15</div>
+        <div>Reads file line-by-line rather than loading all into memory. Does not build a list of all entries. Bonus: mentions or implements tail-reading for large files.</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Code clarity</strong></div>
+        <div class="pts">20</div>
+        <div>Readable variable names, logical structure, sensible function decomposition. Another SRE could understand and modify this at 2am. No unnecessary complexity.</div>
+      </div>
+    </div>
+    <div class="total-row">Total: <strong>100 points</strong></div>
+    <div class="score-box">
+      <span class="score-tier tier-strong">85–100: Strong hire</span>
+      <span class="score-tier tier-good">65–84: Good, probe gaps</span>
+      <span class="score-tier tier-weak">45–64: Weak, discuss with panel</span>
+      <span class="score-tier tier-fail">&lt;45: No hire</span>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Signal flags</div>
+    <div class="flags-grid">
+      <div class="flag-card green">
+        <h3>Green flags</h3>
+        <ul>
+          <li>Uses latest log timestamp as "now" without prompting</li>
+          <li>Adds exit codes (1 for ALERT, 0 for OK) without being asked</li>
+          <li>Reads file line-by-line — doesn't load everything into memory</li>
+          <li>Wraps JSON parsing in try/except and explicitly skips bad lines</li>
+          <li>Mentions that the script could be extended to alert per-endpoint rather than globally</li>
+          <li>Asks whether the log could exceed available memory — shows they think about scale</li>
+        </ul>
+      </div>
+      <div class="flag-card red">
+        <h3>Red flags</h3>
+        <ul>
+          <li>Uses <code>datetime.now()</code> — script is non-deterministic and untestable</li>
+          <li>Loads entire file into a list with <code>f.readlines()</code> or <code>json.load()</code></li>
+          <li>Crashes on or silently ignores the malformed line</li>
+          <li>Cannot handle the missing log file case</li>
+          <li>Output format doesn't match the spec</li>
+          <li>No argument parsing — hardcoded values only</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Interviewer notes</div>
+    <div class="notes-card">
+      <p><strong>Timing:</strong> Give them a minute to read the requirements before starting. At the 15-minute mark, if they are not close to done, prompt: "what's left to handle?" — you are testing whether they can prioritise correctness over completeness under time pressure.</p>
+      <p><strong>If they reach for datetime.now():</strong> Let them go a minute, then ask "how would you test this script without a running service?" — a good candidate will immediately realise the problem and pivot.</p>
+      <p><strong>If they finish early:</strong> Ask them to extend it: "How would you make this report per-endpoint error rates rather than aggregate?" or "How would you handle a log file that is 50GB?" — this reveals depth beyond the baseline task.</p>
+      <p><strong>Bash is acceptable</strong> but Python is far more common and easier to assess. If they choose Bash, the same criteria apply — the malformed line handling and timestamp parsing are harder in Bash and that is fine to note.</p>
+      <p><strong>Probing questions:</strong> "Walk me through what happens when your script hits the malformed line." / "What exit code does your script return and why does that matter?" / "What would you change if this file could be 10 million lines long?"</p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

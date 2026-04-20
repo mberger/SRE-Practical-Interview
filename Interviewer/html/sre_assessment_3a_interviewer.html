@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRE Assessment 3a — Interviewer Guide</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #1a1a1a; background: #f5f4f0; padding: 2rem 1rem; }
+  .page { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 2.5rem 2.5rem 3rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .header { margin-bottom: 2rem; border-bottom: 1px solid #e5e3dc; padding-bottom: 1.5rem; }
+  .company { font-size: 12px; font-weight: 500; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 4px; }
+  h2 { font-size: 16px; font-weight: 600; color: #111; margin-bottom: 10px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .badge-orange { background: #ffedd5; color: #9a3412; }
+  .badge-gray { background: #f1f0ec; color: #555; }
+  .confidential-bar { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 0.85rem 1.25rem; font-size: 14px; color: #9a3412; margin-bottom: 1.5rem; font-weight: 500; }
+  .section { margin-bottom: 2rem; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #888; margin-bottom: 10px; }
+  code { background: #eeedea; padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.5px; color: #c0392b; }
+  pre { font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; line-height: 1.7; white-space: pre-wrap; background: #f9f8f5; border: 1px solid #e5e3dc; border-radius: 6px; padding: 1rem; color: #334; margin-top: 8px; }
+  .bug-card { border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem; border: 1px solid; }
+  .bug-critical { background: #fef2f2; border-color: #fecaca; }
+  .bug-high     { background: #fff7ed; border-color: #fed7aa; }
+  .bug-medium   { background: #fefce8; border-color: #fef08a; }
+  .bug-card .bug-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .bug-card h3 { font-size: 14px; font-weight: 600; color: #111; }
+  .sev { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 3px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .sev-critical { background: #fee2e2; color: #7f1d1d; }
+  .sev-high     { background: #ffedd5; color: #7c2d12; }
+  .sev-medium   { background: #fef9c3; color: #713f12; }
+  .bug-card p { font-size: 14px; color: #333; line-height: 1.7; margin-bottom: 6px; }
+  .bug-card p:last-child { margin-bottom: 0; }
+  .bug-card strong { font-weight: 600; }
+  .rubric-wrap { border: 1px solid #e0ded8; border-radius: 8px; overflow: hidden; margin-bottom: 1rem; }
+  .rubric-header-row { display: grid; grid-template-columns: 2fr 0.5fr 3fr; gap: 1rem; background: #f5f4f0; padding: 0.6rem 1rem; border-bottom: 1px solid #e0ded8; }
+  .rubric-header-row span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #888; }
+  .rubric-row { display: grid; grid-template-columns: 2fr 0.5fr 3fr; gap: 1rem; align-items: start; padding: 0.85rem 1rem; border-bottom: 1px solid #f0ede8; font-size: 14px; }
+  .rubric-row:nth-child(even) { background: #fafaf8; }
+  .rubric-row:last-child { border-bottom: none; }
+  .rubric-row strong { font-weight: 600; color: #111; }
+  .pts { font-weight: 700; color: #1e40af; font-size: 15px; }
+  .total-row { text-align: right; font-size: 14px; color: #888; padding: 8px 4px 0; }
+  .total-row strong { font-size: 18px; color: #111; font-weight: 700; }
+  .flags-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .flag-card { border-radius: 8px; padding: 1rem 1.25rem; font-size: 14px; line-height: 1.7; }
+  .flag-card.green { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .flag-card.red   { background: #fef2f2; border: 1px solid #fecaca; }
+  .flag-card h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .flag-card.green h3 { color: #15803d; }
+  .flag-card.red   h3 { color: #b91c1c; }
+  .flag-card ul { padding-left: 1.1rem; }
+  .flag-card li { margin-bottom: 4px; color: #333; }
+  .notes-card { background: #fafaf8; border: 1px solid #e5e3dc; border-radius: 8px; padding: 1.25rem 1.5rem; font-size: 14px; color: #444; line-height: 1.75; }
+  .notes-card p { margin-bottom: 10px; }
+  .notes-card p:last-child { margin-bottom: 0; }
+  .notes-card strong { font-weight: 600; color: #111; }
+  .score-box { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .score-tier { border-radius: 6px; padding: 4px 14px; font-size: 13px; font-weight: 500; }
+  .tier-strong { background: #f0fdf4; color: #14532d; border: 1px solid #bbf7d0; }
+  .tier-good   { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+  .tier-weak   { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+  .tier-fail   { background: #fef2f2; color: #7f1d1d; border: 1px solid #fecaca; }
+  hr { border: none; border-top: 1px solid #e5e3dc; margin: 2rem 0; }
+  .file-label { font-size: 11px; font-weight: 600; color: #666; background: #f1f0ec; border: 1px solid #ddd; border-bottom: none; border-radius: 4px 4px 0 0; padding: 4px 10px; display: inline-block; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="company">SimSpace — SRE Hiring Assessment</div>
+    <h1>Assessment 3a: Interviewer guide</h1>
+    <div class="badges">
+      <span class="badge badge-orange">Confidential — do not share with candidate</span>
+      <span class="badge badge-gray">Assessment 3a of 5</span>
+    </div>
+  </div>
+
+  <div class="confidential-bar">Answer key, rubric, and scoring guidance. Keep off-screen during the candidate session. Score immediately after while recall is fresh.</div>
+
+  <div class="section">
+    <div class="section-label">Answer key — all 8 bugs</div>
+
+    <div class="bug-card bug-critical">
+      <div class="bug-header"><h3>1. Plaintext secrets in env vars</h3><span class="sev sev-critical">Critical</span></div>
+      <p><strong>Where:</strong> <code>deployment.yaml</code> — <code>DB_PASSWORD</code> and <code>PAYMENT_PROVIDER_KEY</code></p>
+      <p><strong>Impact:</strong> Credentials are stored in the Deployment spec, visible in <code>kubectl describe</code>, etcd, audit logs, and git history. For a payments service this is a compliance and breach risk.</p>
+      <p><strong>Fix:</strong> Use a Kubernetes <code>Secret</code> with <code>secretKeyRef</code>, or better — an external secrets manager (Vault, AWS Secrets Manager) via the External Secrets Operator. Never put live credentials in YAML.</p>
+    </div>
+
+    <div class="bug-card bug-critical">
+      <div class="bug-header"><h3>2. hostNetwork: true</h3><span class="sev sev-critical">Critical</span></div>
+      <p><strong>Where:</strong> <code>deployment.yaml</code></p>
+      <p><strong>Impact:</strong> Pod shares the node's full network namespace. Can bind to any port on the node, access node-level network interfaces, and potentially reach internal cluster infrastructure. Severe security risk, especially for a payments service.</p>
+      <p><strong>Fix:</strong> Remove <code>hostNetwork: true</code>. There is almost never a legitimate reason for an application pod to use the host network.</p>
+    </div>
+
+    <div class="bug-card bug-critical">
+      <div class="bug-header"><h3>3. Service selector mismatch</h3><span class="sev sev-critical">Critical</span></div>
+      <p><strong>Where:</strong> <code>service.yaml</code> selector is <code>app: payment-api</code>, Deployment label is <code>app: payments-api</code></p>
+      <p><strong>Impact:</strong> The Service matches zero pods. All traffic is silently dropped. The deployment appears healthy but the service routes no requests.</p>
+      <p><strong>Fix:</strong> Change the Service selector to <code>app: payments-api</code> to match the Deployment's pod labels.</p>
+    </div>
+
+    <div class="bug-card bug-high">
+      <div class="bug-header"><h3>4. image: latest tag</h3><span class="sev sev-high">High</span></div>
+      <p><strong>Where:</strong> <code>deployment.yaml</code></p>
+      <p><strong>Impact:</strong> Non-deterministic deployments. Kubernetes may use a cached older image. Rollbacks are unreliable since <code>latest</code> is a moving target. Violates immutable image principles.</p>
+      <p><strong>Fix:</strong> Pin to a specific SHA or semver tag. In CI, build and push using the git commit SHA, then reference that in the manifest.</p>
+    </div>
+
+    <div class="bug-card bug-high">
+      <div class="bug-header"><h3>5. resources: {} — no limits or requests</h3><span class="sev sev-high">High</span></div>
+      <p><strong>Where:</strong> <code>deployment.yaml</code></p>
+      <p><strong>Impact:</strong> Without resource requests, the scheduler cannot make informed placement decisions. Without limits, the container can consume unbounded memory and CPU, starving neighboring pods and potentially causing node-level OOM events. The HPA also cannot function without resource requests defined.</p>
+      <p><strong>Fix:</strong> Set both <code>requests</code> and <code>limits</code> for CPU and memory based on load testing. For a payments API, memory limits are especially important.</p>
+    </div>
+
+    <div class="bug-card bug-high">
+      <div class="bug-header"><h3>6. Service type: LoadBalancer</h3><span class="sev sev-high">High</span></div>
+      <p><strong>Where:</strong> <code>service.yaml</code></p>
+      <p><strong>Impact:</strong> Provisions a public-facing cloud load balancer, exposing the payments API directly to the internet. Almost certainly unintended — payments APIs should sit behind an internal ingress or API gateway.</p>
+      <p><strong>Fix:</strong> Change to <code>ClusterIP</code> for internal-only access, or <code>type: LoadBalancer</code> with annotations restricting it to internal load balancing if external access is truly needed via a dedicated ingress controller.</p>
+    </div>
+
+    <div class="bug-card bug-medium">
+      <div class="bug-header"><h3>7. HPA minReplicas: 1</h3><span class="sev sev-medium">Medium</span></div>
+      <p><strong>Where:</strong> <code>hpa.yaml</code></p>
+      <p><strong>Impact:</strong> The HPA can scale the Deployment down to 1 replica during quiet periods, eliminating redundancy. A single pod means any restart or eviction causes a complete outage.</p>
+      <p><strong>Fix:</strong> Set <code>minReplicas: 2</code> (or 3 to match the Deployment's intended baseline). For a payments service, never allow fewer than 2 replicas.</p>
+    </div>
+
+    <div class="bug-card bug-medium">
+      <div class="bug-header"><h3>8. HPA averageUtilization: 90 and liveness probe too aggressive</h3><span class="sev sev-medium">Medium</span></div>
+      <p><strong>Where:</strong> <code>hpa.yaml</code> and <code>deployment.yaml</code></p>
+      <p><strong>Impact:</strong> A 90% CPU threshold means pods are nearly saturated before new ones are provisioned — scaling lags badly under sudden load spikes. Separately, <code>initialDelaySeconds: 2</code> and <code>periodSeconds: 1</code> on the liveness probe is extremely aggressive; the app may not be ready in 2 seconds and a false liveness failure will restart healthy pods in a loop.</p>
+      <p><strong>Fix:</strong> Set <code>averageUtilization</code> to 60–70% to give headroom. Increase <code>initialDelaySeconds</code> to at least 15–30s and <code>periodSeconds</code> to 10s for the liveness probe.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Expected Part 2 answer — PDB and rollout strategy</div>
+    <div class="file-label">pdb.yaml</div>
+<pre>apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: payments-api-pdb
+  namespace: prod
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: payments-api</pre>
+
+    <div class="file-label">deployment.yaml — updated strategy block</div>
+<pre>spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1</pre>
+    <p style="font-size:14px; color:#444; margin-top:10px;">With <code>maxUnavailable: 0</code> and <code>maxSurge: 1</code>, Kubernetes brings up a new pod before taking down an old one, guaranteeing at least 3 pods are available throughout. The PDB independently enforces that voluntary disruptions (node drains, upgrades) cannot take the pod count below 2.</p>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Scoring rubric</div>
+    <div class="rubric-wrap">
+      <div class="rubric-header-row">
+        <span>Criterion</span><span>Points</span><span>What good looks like</span>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Bug identification</strong></div>
+        <div class="pts">40</div>
+        <div>Finds all 8 issues. 5 pts per correctly identified and explained issue. Critical bugs (1–3) must be found for a passing score.</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Impact articulation</strong></div>
+        <div class="pts">20</div>
+        <div>For each bug, explains the production consequence — not just "this is wrong" but "this causes the service to receive zero traffic."</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>PDB + rollout strategy</strong></div>
+        <div class="pts">25</div>
+        <div>Valid PodDisruptionBudget with <code>minAvailable: 2</code>. Deployment strategy updated to <code>RollingUpdate</code> with <code>maxUnavailable: 0</code> or equivalent. Both pieces required for full marks.</div>
+      </div>
+      <div class="rubric-row">
+        <div><strong>Prioritisation</strong></div>
+        <div class="pts">15</div>
+        <div>Calls out plaintext secrets, hostNetwork, and selector mismatch as highest severity. Doesn't treat a 90% CPU threshold as equally urgent as a credential leak.</div>
+      </div>
+    </div>
+    <div class="total-row">Total: <strong>100 points</strong></div>
+    <div class="score-box">
+      <span class="score-tier tier-strong">85–100: Strong hire</span>
+      <span class="score-tier tier-good">65–84: Good, probe gaps</span>
+      <span class="score-tier tier-weak">45–64: Weak, discuss with panel</span>
+      <span class="score-tier tier-fail">&lt;45: No hire</span>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Signal flags</div>
+    <div class="flags-grid">
+      <div class="flag-card green">
+        <h3>Green flags</h3>
+        <ul>
+          <li>Mentions external secrets manager (Vault, ESO) not just Kubernetes Secrets</li>
+          <li>Notes liveness and readiness probes hit the same endpoint — a real service needs distinct /healthz and /readyz</li>
+          <li>Flags <code>serviceAccountName: default</code> — should use a dedicated SA with minimal RBAC</li>
+          <li>Mentions that HPA needs resource requests defined to function at all</li>
+          <li>Raises the compliance angle on plaintext payment credentials</li>
+        </ul>
+      </div>
+      <div class="flag-card red">
+        <h3>Red flags</h3>
+        <ul>
+          <li>Misses the selector mismatch — the single biggest production bug</li>
+          <li>Doesn't flag plaintext credentials at all</li>
+          <li>Can't write a valid PodDisruptionBudget from memory</li>
+          <li>Treats <code>resources: {}</code> as a style issue rather than a functional/safety issue</li>
+          <li>Doesn't know what <code>hostNetwork: true</code> does</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Interviewer notes</div>
+    <div class="notes-card">
+      <p><strong>Timing:</strong> Give the candidate a minute or two to read all three files before expecting them to start. If they dive into fixes before explaining impact, prompt: "Before we fix it — what does this actually cause in production?"</p>
+      <p><strong>If they miss the selector mismatch:</strong> After they finish, ask "if you deployed this today, would any traffic reach the pods?" — watch whether they go back to check the Service selector. If they can't find it with that hint, that's a significant gap.</p>
+      <p><strong>Probing questions:</strong> "What's the minimum number of replicas you'd allow for a payments service and why?" / "How would you manage the DB password rotation if it were in a Kubernetes Secret?" / "What's the difference between a liveness and readiness probe and when would you use each?"</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

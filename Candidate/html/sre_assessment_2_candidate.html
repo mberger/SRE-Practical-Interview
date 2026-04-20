@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRE Assessment 2 — Log Parser Script</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #1a1a1a; background: #f5f4f0; padding: 2rem 1rem; }
+  .page { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 2.5rem 2.5rem 3rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .header { margin-bottom: 2rem; border-bottom: 1px solid #e5e3dc; padding-bottom: 1.5rem; }
+  .company { font-size: 12px; font-weight: 500; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 4px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .badge-blue  { background: #dbeafe; color: #1e40af; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-red   { background: #fee2e2; color: #991b1b; }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+  .section { margin-bottom: 2rem; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #888; margin-bottom: 8px; }
+  .prompt-box { background: #f9f8f5; border: 1px solid #e5e3dc; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 1.25rem 1.5rem; font-size: 15px; line-height: 1.75; color: #222; margin-bottom: 1rem; }
+  .prompt-box strong { font-weight: 600; }
+  .prompt-box code { background: #eeedea; padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 13px; color: #c0392b; }
+  .instructions { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 0.85rem 1.25rem; font-size: 14px; color: #78350f; margin-bottom: 1.5rem; }
+  .hint-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 0.85rem 1.25rem; font-size: 13.5px; color: #92400e; margin-top: 0.75rem; }
+  .hint-box strong { font-weight: 600; }
+  ul.req-list { padding-left: 1.25rem; margin: 0; }
+  ul.req-list li { margin-bottom: 8px; font-size: 14px; color: #444; line-height: 1.7; }
+  ul.req-list li strong { font-weight: 600; color: #111; }
+  ul.req-list code { background: #eeedea; padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.5px; color: #c0392b; }
+  .mono-card { border: 1px solid #d0cec8; border-radius: 8px; background: #fafaf8; padding: 1.25rem 1.5rem; }
+  pre { font-family: "SFMono-Regular", "SF Mono", Consolas, monospace; font-size: 12px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; color: #334; }
+  .output-box { background: #111; border-radius: 8px; padding: 1rem 1.25rem; font-family: "SFMono-Regular", Consolas, monospace; font-size: 13px; color: #a8ff78; margin-top: 6px; }
+  .section-sublabel { font-size: 12px; font-weight: 500; color: #666; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="company">SimSpace — SRE Hiring Assessment</div>
+    <h1>Assessment 2: Log parser and alert script</h1>
+    <div class="badges">
+      <span class="badge badge-blue">20 minutes</span>
+      <span class="badge badge-green">Python or Bash — your choice</span>
+      <span class="badge badge-red">No internet access</span>
+      <span class="badge badge-amber">Standard library only</span>
+    </div>
+  </div>
+
+  <div class="instructions"><strong>Instructions:</strong> Write your script in the editor or on paper. Think out loud as you go — we want to hear your decisions, not just see the result. Ask clarifying questions any time.</div>
+
+  <div class="section">
+    <div class="section-label">Scenario</div>
+    <div class="prompt-box">
+      Your team runs a web service that writes structured logs to <code>/var/log/app/access.log</code>. The on-call rotation keeps getting paged for elevated error rates, but the existing alert only fires on total request count — it cannot distinguish errors from successes.<br><br>
+      Write a script that <strong>parses the log file</strong> and <strong>prints an alert to stdout</strong> if the error rate over the last N minutes exceeds a configurable threshold. The script will be wired into a cron job.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Requirements</div>
+    <ul class="req-list">
+      <li><strong>Parse the log file</strong> below. Each line is a JSON object.</li>
+      <li><strong>Accept two arguments:</strong> <code>--window</code> (minutes to look back, default 5) and <code>--threshold</code> (error rate % to alert on, default 10).</li>
+      <li><strong>Count requests</strong> in the time window where <code>status</code> &gt;= 500 vs total requests.</li>
+      <li><strong>Print to stdout if threshold breached:</strong><br>
+        <code>ALERT: error rate 24.3% (14/58 requests) exceeds threshold 10% [window: 5m]</code></li>
+      <li><strong>Print OK if no alert:</strong><br>
+        <code>OK: error rate 3.1% (2/64 requests) within threshold 10% [window: 5m]</code></li>
+      <li><strong>Handle edge cases:</strong> missing log file, zero requests in window, malformed lines.</li>
+    </ul>
+    <div class="hint-box"><strong>Hint:</strong> Use the latest timestamp found in the log as your "current time" — not <code>datetime.now()</code>. This makes the script testable without a running service.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Log file — /var/log/app/access.log</div>
+    <div class="mono-card">
+<pre>{"ts":"2026-03-24T09:08:01Z","method":"GET","path":"/api/v1/users","status":200,"duration_ms":12,"host":"api-01"}
+{"ts":"2026-03-24T09:08:03Z","method":"POST","path":"/api/v1/sessions","status":201,"duration_ms":34,"host":"api-02"}
+{"ts":"2026-03-24T09:08:07Z","method":"GET","path":"/api/v1/products","status":200,"duration_ms":18,"host":"api-01"}
+{"ts":"2026-03-24T09:08:15Z","method":"GET","path":"/api/v1/users/441","status":200,"duration_ms":9,"host":"api-03"}
+{"ts":"2026-03-24T09:08:22Z","method":"DELETE","path":"/api/v1/sessions/tok_8k","status":204,"duration_ms":7,"host":"api-01"}
+{"ts":"2026-03-24T09:08:31Z","method":"GET","path":"/api/v1/products","status":200,"duration_ms":21,"host":"api-02"}
+{"ts":"2026-03-24T09:08:44Z","method":"POST","path":"/api/v1/export","status":200,"duration_ms":841,"host":"api-01"}
+{"ts":"2026-03-24T09:08:59Z","method":"GET","path":"/api/v1/users/882","status":200,"duration_ms":11,"host":"api-03"}
+{"ts":"2026-03-24T09:09:04Z","method":"GET","path":"/api/v1/reports","status":500,"duration_ms":3002,"host":"api-02"}
+{"ts":"2026-03-24T09:09:11Z","method":"GET","path":"/api/v1/users","status":200,"duration_ms":13,"host":"api-01"}
+{"ts":"2026-03-24T09:09:19Z","method":"GET","path":"/api/v1/reports","status":500,"duration_ms":3001,"host":"api-03"}
+{"ts":"2026-03-24T09:09:28Z","method":"POST","path":"/api/v1/sessions","status":201,"duration_ms":29,"host":"api-02"}
+{"ts":"2026-03-24T09:09:35Z","method":"GET","path":"/api/v1/products","status":200,"duration_ms":16,"host":"api-01"}
+{"ts":"2026-03-24T09:09:41Z","method":"GET","path":"/api/v1/users/993","status":200,"duration_ms":14,"host":"api-03"}
+{"ts":"2026-03-24T09:09:50Z","method":"GET","path":"/api/v1/reports","status":503,"duration_ms":45,"host":"api-02"}
+{"ts":"2026-03-24T09:10:02Z","method":"GET","path":"/api/v1/users","status":200,"duration_ms":10,"host":"api-01"}
+{"ts":"2026-03-24T09:10:09Z","method":"POST","path":"/api/v1/export","status":200,"duration_ms":712,"host":"api-03"}
+{"ts":"2026-03-24T09:10:17Z","method":"GET","path":"/api/v1/products","status":200,"duration_ms":22,"host":"api-02"}
+{"ts":"2026-03-24T09:10:24Z","method":"GET","path":"/api/v1/reports","status":500,"duration_ms":3004,"host":"api-01"}
+{"ts":"2026-03-24T09:10:31Z","method":"GET","path":"/api/v1/users/112","status":200,"duration_ms":8,"host":"api-03"}
+{"ts":"2026-03-24T09:10:44Z","method":"GET","path":"/api/v1/users","status":200,"duration_ms":11,"host":"api-02"}
+{"ts":"2026-03-24T09:10:55Z","method":"GET","path":"/api/v1/products","status":200,"duration_ms":19,"host":"api-01"}
+{"ts":"2026-03-24T09:11:03Z","method":"GET","path":"/api/v1/reports","status":500,"duration_ms":3008,"host":"api-03"}
+{"ts":"2026-03-24T09:11:12Z","method":"POST","path":"/api/v1/sessions","status":201,"duration_ms":31,"host":"api-02"}
+{"ts":"2026-03-24T09:11:22Z","method":"GET","path":"/api/v1/users/441","status":200,"duration_ms":12,"host":"api-01"}
+{"ts":"2026-03-24T09:11:33Z","method":"GET","path":"/api/v1/reports","status":502,"duration_ms":18,"host":"api-03"}
+{"ts":"2026-03-24T09:11:44Z","method":"GET","path":"/api/v1/products","status":200,"duration_ms":17,"host":"api-02"}
+MALFORMED LINE - this should be skipped gracefully
+{"ts":"2026-03-24T09:11:55Z","method":"GET","path":"/api/v1/users","status":200,"duration_ms":9,"host":"api-01"}
+{"ts":"2026-03-24T09:12:01Z","method":"GET","path":"/api/v1/reports","status":500,"duration_ms":3011,"host":"api-02"}
+{"ts":"2026-03-24T09:12:14Z","method":"DELETE","path":"/api/v1/sessions/tok_2m","status":204,"duration_ms":6,"host":"api-03"}
+{"ts":"2026-03-24T09:12:28Z","method":"GET","path":"/api/v1/users/882","status":200,"duration_ms":10,"host":"api-01"}
+{"ts":"2026-03-24T09:12:41Z","method":"GET","path":"/api/v1/products","status":200,"duration_ms":20,"host":"api-02"}
+{"ts":"2026-03-24T09:12:55Z","method":"GET","path":"/api/v1/reports","status":500,"duration_ms":3009,"host":"api-03"}
+{"ts":"2026-03-24T09:13:08Z","method":"POST","path":"/api/v1/export","status":200,"duration_ms":654,"host":"api-01"}
+{"ts":"2026-03-24T09:13:19Z","method":"GET","path":"/api/v1/users","status":200,"duration_ms":13,"host":"api-02"}
+{"ts":"2026-03-24T09:13:31Z","method":"GET","path":"/api/v1/products","status":200,"duration_ms":24,"host":"api-03"}</pre>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Expected output — default args (--window 5 --threshold 10)</div>
+    <div class="output-box">ALERT: error rate 30.8% (8/26 requests) exceeds threshold 10% [window: 5m]</div>
+  </div>
+
+</div>
+</body>
+</html>

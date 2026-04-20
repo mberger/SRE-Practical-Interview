@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRE Assessment 4 — Systems Reasoning</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #1a1a1a; background: #f5f4f0; padding: 2rem 1rem; }
+  .page { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 2.5rem 2.5rem 3rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .header { margin-bottom: 2rem; border-bottom: 1px solid #e5e3dc; padding-bottom: 1.5rem; }
+  .company { font-size: 12px; font-weight: 500; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 4px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .badge-blue  { background: #dbeafe; color: #1e40af; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+  .section { margin-bottom: 2rem; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #888; margin-bottom: 8px; }
+  .prompt-box { background: #f9f8f5; border: 1px solid #e5e3dc; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 1.25rem 1.5rem; font-size: 15px; line-height: 1.75; color: #222; margin-bottom: 1rem; }
+  .prompt-box strong { font-weight: 600; }
+  .prompt-box code { background: #eeedea; padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 13px; color: #c0392b; }
+  .instructions { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 0.85rem 1.25rem; font-size: 14px; color: #78350f; margin-bottom: 1.5rem; }
+  .symptom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
+  .symptom { background: #f9f8f5; border: 1px solid #e5e3dc; border-radius: 8px; padding: 0.85rem 1rem; }
+  .symptom .s-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: #888; margin-bottom: 3px; }
+  .symptom .s-metric { font-family: "SFMono-Regular", Consolas, monospace; font-size: 14px; font-weight: 600; color: #c0392b; }
+  .symptom .s-metric.ok { color: #166534; }
+  .symptom .s-note { font-size: 12px; color: #666; margin-top: 3px; }
+  .context-card { background: #f9f8f5; border: 1px solid #e5e3dc; border-radius: 8px; padding: 1rem 1.25rem; font-size: 14px; color: #444; line-height: 1.75; }
+  .context-card strong { font-weight: 600; color: #111; }
+  .context-card code { background: #eeedea; padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.5px; color: #c0392b; }
+  ol.q-list { padding-left: 1.25rem; }
+  ol.q-list li { margin-bottom: 10px; font-size: 14px; color: #444; line-height: 1.7; }
+  ol.q-list li strong { font-weight: 600; color: #111; }
+  .followup-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 1rem 1.25rem; font-size: 14px; color: #1e3a8a; line-height: 1.75; margin-top: 1rem; }
+  .followup-box strong { font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="company">SimSpace — SRE Hiring Assessment</div>
+    <h1>Assessment 4: Systems reasoning</h1>
+    <div class="badges">
+      <span class="badge badge-blue">20 minutes</span>
+      <span class="badge badge-green">No code required</span>
+      <span class="badge badge-amber">Discussion-based</span>
+    </div>
+  </div>
+
+  <div class="instructions"><strong>Instructions:</strong> This is a discussion exercise — no code needed. Think out loud as you work through the scenario. We want to follow your reasoning, not just hear your conclusions. Ask clarifying questions any time.</div>
+
+  <div class="section">
+    <div class="section-label">Scenario</div>
+    <div class="prompt-box">
+      It is Tuesday afternoon. Your e-commerce platform has been running fine all morning. At 14:22 UTC, customers start reporting that checkout is slow. By 14:25, your alerting fires: <strong>p99 checkout latency is 14 seconds</strong>.<br><br>
+      The service has not been deployed in 4 days. No code has changed. No config has changed. You have access to metrics, logs, and the ability to run commands — but you cannot yet see anything obviously broken.<br><br>
+      <strong>Walk us through how you would investigate this. Think out loud.</strong>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">What you can see so far</div>
+    <div class="symptom-grid">
+      <div class="symptom">
+        <div class="s-label">Checkout p99 latency</div>
+        <div class="s-metric">14,200ms</div>
+        <div class="s-note">Baseline: ~280ms. Spike started 14:22 UTC.</div>
+      </div>
+      <div class="symptom">
+        <div class="s-label">Checkout error rate</div>
+        <div class="s-metric">0.4%</div>
+        <div class="s-note">Baseline: 0.05%. Slight uptick, not alarming.</div>
+      </div>
+      <div class="symptom">
+        <div class="s-label">Checkout throughput</div>
+        <div class="s-metric ok">Normal (~340 rps)</div>
+        <div class="s-note">Traffic volume unchanged. Not a traffic spike.</div>
+      </div>
+      <div class="symptom">
+        <div class="s-label">Other services</div>
+        <div class="s-metric ok">All green</div>
+        <div class="s-note">Browse, search, login — all normal latency.</div>
+      </div>
+    </div>
+    <div class="context-card">
+      <strong>System context:</strong> Checkout calls five downstream services sequentially: <code>inventory-svc</code>, <code>pricing-svc</code>, <code>payments-svc</code>, <code>fraud-svc</code>, and <code>notifications-svc</code>. It also writes to a Postgres database for order records and reads session data from Redis. A typical checkout request makes ~12 DB queries and 5 downstream service calls.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Work through these questions</div>
+    <ol class="q-list">
+      <li><strong>Where do you start?</strong> Given what you can see, what is your first hypothesis and why?</li>
+      <li><strong>How do you narrow it down?</strong> Walk through your investigation steps — what do you look at, in what order, and what are you trying to rule out?</li>
+      <li><strong>What could cause this pattern?</strong> List the plausible root causes ranked by likelihood, given that no code or config changed.</li>
+      <li><strong>What is your mitigation strategy</strong> if you cannot find the root cause in the next 10 minutes and customers are still impacted?</li>
+    </ol>
+
+    <div class="followup-box">
+      <strong>Follow-up (your interviewer will share this after question 4):</strong> You find that <code>fraud-svc</code> p99 latency has increased from 40ms to 9,800ms in the last 30 minutes. What does that change about your investigation?
+    </div>
+  </div>
+</div>
+</body>
+</html>

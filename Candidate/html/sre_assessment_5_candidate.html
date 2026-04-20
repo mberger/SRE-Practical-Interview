@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRE Assessment 5 — Observability Review</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #1a1a1a; background: #f5f4f0; padding: 2rem 1rem; }
+  .page { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 2.5rem 2.5rem 3rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .header { margin-bottom: 2rem; border-bottom: 1px solid #e5e3dc; padding-bottom: 1.5rem; }
+  .company { font-size: 12px; font-weight: 500; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 4px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .badge-blue  { background: #dbeafe; color: #1e40af; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+  .section { margin-bottom: 2rem; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #888; margin-bottom: 8px; }
+  .prompt-box { background: #f9f8f5; border: 1px solid #e5e3dc; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 1.25rem 1.5rem; font-size: 15px; line-height: 1.75; color: #222; margin-bottom: 1rem; }
+  .prompt-box strong { font-weight: 600; }
+  .prompt-box code { background: #eeedea; padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 13px; color: #c0392b; }
+  .instructions { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 0.85rem 1.25rem; font-size: 14px; color: #78350f; margin-bottom: 1.5rem; }
+  .alert-bar { background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 0.65rem 1rem; font-size: 13px; color: #991b1b; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; font-weight: 500; }
+  .alert-bar-warn { background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 0.65rem 1rem; font-size: 13px; color: #92400e; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; font-weight: 500; }
+  .a-time { font-family: "SFMono-Regular", Consolas, monospace; font-size: 11px; opacity: 0.75; font-weight: 400; }
+  .dashboard { border: 1px solid #e0ded8; border-radius: 8px; overflow: hidden; }
+  .dash-header { background: #f5f4f0; padding: 0.6rem 1rem; border-bottom: 1px solid #e0ded8; font-size: 12px; font-weight: 500; color: #666; display: flex; justify-content: space-between; align-items: center; }
+  .dash-header span { font-family: "SFMono-Regular", Consolas, monospace; font-size: 11px; color: #999; }
+  .panel-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: #e0ded8; }
+  .panel { background: #fff; padding: 0.85rem 1rem; }
+  .p-title { font-size: 11px; color: #888; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .p-value { font-size: 22px; font-weight: 600; line-height: 1.2; color: #111; }
+  .p-value.red    { color: #c0392b; }
+  .p-value.amber  { color: #b45309; }
+  .p-value.normal { color: #111; }
+  .p-sub { font-size: 12px; color: #888; margin-top: 2px; }
+  .p-trend { font-size: 12px; margin-top: 2px; }
+  .p-trend.red    { color: #c0392b; }
+  .p-trend.amber  { color: #b45309; }
+  .p-trend.muted  { color: #aaa; }
+  .p-trend.green  { color: #166534; }
+  .sparkline { width: 100%; height: 36px; margin-top: 6px; }
+  .panel-wide { grid-column: span 3; background: #fff; padding: 0.85rem 1rem; border-top: 1px solid #e0ded8; }
+  .panel-wide .p-title { font-size: 11px; color: #888; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .log-row { font-family: "SFMono-Regular", Consolas, monospace; font-size: 11.5px; line-height: 1.9; color: #445; }
+  .log-row .err  { color: #c0392b; font-weight: 600; }
+  .log-row .warn { color: #b45309; }
+  .log-row .ok   { color: #166534; }
+  ol.q-list { padding-left: 1.25rem; }
+  ol.q-list li { margin-bottom: 10px; font-size: 14px; color: #444; line-height: 1.7; }
+  ol.q-list li strong { font-weight: 600; color: #111; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="company">SimSpace — SRE Hiring Assessment</div>
+    <h1>Assessment 5: Observability review</h1>
+    <div class="badges">
+      <span class="badge badge-blue">20 minutes</span>
+      <span class="badge badge-green">No code required</span>
+      <span class="badge badge-amber">Discussion-based</span>
+    </div>
+  </div>
+
+  <div class="instructions"><strong>Instructions:</strong> This is a discussion exercise — no code needed. Think out loud as you work through the scenario. We want to follow your reasoning, not just your conclusions. Ask clarifying questions any time.</div>
+
+  <div class="section">
+    <div class="section-label">Scenario</div>
+    <div class="prompt-box">
+      You have just joined a team as an SRE. Your manager gives you access to the monitoring setup for <code>orders-api</code> — a critical service that processes customer orders. This is everything the team currently has.<br><br>
+      <strong>Part 1 (10 min):</strong> Look at the dashboard and alerts below. Tell us what story the data is telling right now, and what questions it raises that you cannot answer from this data alone.<br><br>
+      <strong>Part 2 (10 min):</strong> This team has no SLOs defined. Walk us through how you would define SLOs for this service, what you would alert on, and what is missing from this monitoring setup that you would want to add.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Active alerts</div>
+    <div class="alert-bar">
+      <span>FIRING — orders-api error rate &gt; 5% for 3m (currently 7.3%)</span>
+      <span class="a-time">fired 14:31 UTC</span>
+    </div>
+    <div class="alert-bar-warn">
+      <span>PENDING — orders-api p99 latency &gt; 2000ms (currently 2,840ms)</span>
+      <span class="a-time">pending 14:33 UTC</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Current dashboard — orders-api — last 30 minutes</div>
+    <div class="dashboard">
+      <div class="dash-header">
+        orders-api overview
+        <span>14:05 – 14:35 UTC &nbsp;·&nbsp; auto-refresh 30s</span>
+      </div>
+      <div class="panel-grid">
+
+        <div class="panel">
+          <div class="p-title">Request rate</div>
+          <div class="p-value normal">412 <span style="font-size:14px;font-weight:400">rps</span></div>
+          <div class="p-trend green">+8% vs 30 min ago</div>
+          <svg class="sparkline" viewBox="0 0 120 36" preserveAspectRatio="none">
+            <polyline points="0,28 20,26 40,24 60,20 80,17 100,14 120,11" fill="none" stroke="#166534" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <div class="p-title">Error rate (5xx)</div>
+          <div class="p-value red">7.3%</div>
+          <div class="p-trend red">up from 0.1% at 14:22</div>
+          <svg class="sparkline" viewBox="0 0 120 36" preserveAspectRatio="none">
+            <polyline points="0,34 30,34 50,33 70,20 90,8 105,5 120,4" fill="none" stroke="#c0392b" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <div class="p-title">p99 latency</div>
+          <div class="p-value amber">2,840ms</div>
+          <div class="p-trend amber">up from 310ms at 14:22</div>
+          <svg class="sparkline" viewBox="0 0 120 36" preserveAspectRatio="none">
+            <polyline points="0,34 30,34 50,33 70,18 90,6 105,4 120,3" fill="none" stroke="#b45309" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <div class="p-title">p50 latency</div>
+          <div class="p-value normal">188ms</div>
+          <div class="p-trend muted">stable, no change</div>
+          <svg class="sparkline" viewBox="0 0 120 36" preserveAspectRatio="none">
+            <polyline points="0,18 20,18 40,19 60,17 80,18 100,19 120,18" fill="none" stroke="#aaa" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <div class="p-title">Pod count</div>
+          <div class="p-value normal">6 <span style="font-size:14px;font-weight:400">/ 6 ready</span></div>
+          <div class="p-trend muted">no restarts in 4 days</div>
+          <svg class="sparkline" viewBox="0 0 120 36" preserveAspectRatio="none">
+            <polyline points="0,18 120,18" fill="none" stroke="#aaa" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <div class="p-title">CPU utilisation</div>
+          <div class="p-value normal">34%</div>
+          <div class="p-trend muted">normal range</div>
+          <svg class="sparkline" viewBox="0 0 120 36" preserveAspectRatio="none">
+            <polyline points="0,22 20,21 40,23 60,21 80,22 100,21 120,22" fill="none" stroke="#aaa" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <div class="panel-wide">
+          <div class="p-title">Recent log samples — errors only (last 5 minutes)</div>
+          <div class="log-row"><span class="err">14:34:02 ERROR</span> POST /orders — upstream timeout: inventory-svc did not respond within 2000ms [req_id=f9a1c]</div>
+          <div class="log-row"><span class="err">14:34:01 ERROR</span> POST /orders — upstream timeout: inventory-svc did not respond within 2000ms [req_id=b3d8e]</div>
+          <div class="log-row"><span class="ok"> 14:33:58 INFO </span> POST /orders — 201 Created 142ms [req_id=a1f2b]</div>
+          <div class="log-row"><span class="err">14:33:55 ERROR</span> POST /orders — upstream timeout: inventory-svc did not respond within 2000ms [req_id=c7e4d]</div>
+          <div class="log-row"><span class="warn">14:33:51 WARN  </span> DB connection pool at 89% capacity (22/25 connections in use)</div>
+          <div class="log-row"><span class="ok"> 14:33:49 INFO </span> POST /orders — 201 Created 156ms [req_id=d2g9k]</div>
+          <div class="log-row"><span class="err">14:33:44 ERROR</span> POST /orders — upstream timeout: inventory-svc did not respond within 2000ms [req_id=e5h7m]</div>
+          <div class="log-row"><span class="warn">14:33:40 WARN  </span> DB connection pool at 91% capacity (23/25 connections in use)</div>
+          <div class="log-row"><span class="err">14:33:37 ERROR</span> POST /orders — upstream timeout: inventory-svc did not respond within 2000ms [req_id=g4j1p]</div>
+          <div class="log-row"><span class="ok"> 14:33:35 INFO </span> GET /orders/88821 — 200 OK 34ms [req_id=h6k3r]</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Work through these questions</div>
+    <ol class="q-list">
+      <li><strong>What story is this data telling?</strong> What is almost certainly happening right now, and what do you still not know?</li>
+      <li><strong>What's missing?</strong> What metrics, logs, or traces would you want to see that are not here?</li>
+      <li><strong>What's wrong with the current alerting?</strong> What would you change, add, or remove?</li>
+      <li><strong>Define SLOs for this service.</strong> What SLIs would you pick, what targets would you propose, and how would you justify them?</li>
+      <li><strong>What does good observability look like</strong> for a service like this? What would you build out over the next 30 days if you owned it?</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

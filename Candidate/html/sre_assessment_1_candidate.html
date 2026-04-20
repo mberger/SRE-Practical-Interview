@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRE Assessment 1 — Crashlooping Pod Triage</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 15px; line-height: 1.7; color: #1a1a1a;
+    background: #f5f4f0; padding: 2rem 1rem;
+  }
+  .page {
+    max-width: 900px; margin: 0 auto; background: #fff;
+    border-radius: 12px; padding: 2.5rem 2.5rem 3rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .header { margin-bottom: 2rem; border-bottom: 1px solid #e5e3dc; padding-bottom: 1.5rem; }
+  .company { font-size: 12px; font-weight: 500; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 4px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-red  { background: #fee2e2; color: #991b1b; }
+  .badge-gray { background: #f1f0ec; color: #555; }
+  .section { margin-bottom: 2rem; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #888; margin-bottom: 8px; }
+  .prompt-box {
+    background: #f9f8f5; border: 1px solid #e5e3dc;
+    border-left: 4px solid #3b82f6; border-radius: 8px;
+    padding: 1.25rem 1.5rem; font-size: 15px; line-height: 1.75; color: #222;
+  }
+  .prompt-box code { background: #eeedea; padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 13px; color: #c0392b; }
+  .tab-bar { display: flex; gap: 3px; flex-wrap: wrap; }
+  .tab-btn { padding: 6px 14px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid #ddd; border-bottom: none; border-radius: 6px 6px 0 0; background: #f1f0ec; color: #666; user-select: none; transition: background 0.15s; }
+  .tab-btn:hover { background: #e8e6e0; }
+  .tab-btn.active { background: #fff; color: #111; border-color: #d0cec8; }
+  .tab-panel { display: none; border: 1px solid #d0cec8; border-radius: 0 8px 8px 8px; background: #fafaf8; padding: 1.25rem 1.5rem; }
+  .tab-panel.active { display: block; }
+  pre { font-family: "SFMono-Regular", "SF Mono", Consolas, monospace; font-size: 12px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; color: #334; }
+  .hi   { color: #c0392b; font-weight: 600; }
+  .warn { color: #b45309; }
+  .ok   { color: #166534; }
+  .instructions { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 1rem 1.25rem; font-size: 14px; color: #78350f; margin-bottom: 1.5rem; line-height: 1.7; }
+  .instructions strong { font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="company">SimSpace — SRE Hiring Assessment</div>
+    <h1>Assessment 1: Crashlooping pod triage</h1>
+    <div class="badges">
+      <span class="badge badge-blue">20 minutes</span>
+      <span class="badge badge-red">No internet access</span>
+      <span class="badge badge-gray">Assessment 1 of 5</span>
+    </div>
+  </div>
+
+  <div class="instructions">
+    <strong>Instructions:</strong> Work through the artifacts below at your own pace. Narrate your reasoning out loud as you go — we want to hear how you think, not just what you conclude. There's no trick; this is a realistic scenario. Ask clarifying questions any time.
+  </div>
+
+  <div class="section">
+    <div class="section-label">Scenario</div>
+    <div class="prompt-box">
+      You're the engineer on call. It's <strong>09:14 UTC on a Tuesday morning</strong>. A PagerDuty alert fires:<br><br>
+      <strong>[CRITICAL] api-gateway — CrashLoopBackOff — prod namespace — 3 restarts in 8 minutes</strong><br><br>
+      You open your laptop. The following artifacts are available to you. Walk us through your investigation — narrate your reasoning out loud as you go. We're not just looking for the right answer; we want to understand how you think.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Artifacts</div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="showTab('describe', this)">kubectl describe</button>
+      <button class="tab-btn" onclick="showTab('logs', this)">pod logs</button>
+      <button class="tab-btn" onclick="showTab('events', this)">cluster events</button>
+      <button class="tab-btn" onclick="showTab('deploys', this)">recent deploys</button>
+      <button class="tab-btn" onclick="showTab('metrics', this)">memory metrics</button>
+    </div>
+
+    <div id="tab-describe" class="tab-panel active">
+<pre>$ kubectl describe pod api-gateway-7d9f4b-xkp2q -n prod
+
+Name:           api-gateway-7d9f4b-xkp2q
+Namespace:      prod
+Node:           worker-node-03/10.0.4.23
+Start Time:     Tue, 24 Mar 2026 09:06:11 +0000
+Labels:         app=api-gateway
+                pod-template-hash=7d9f4b
+                version=v2.4.1
+Annotations:    prometheus.io/scrape: "true"
+                prometheus.io/port: "9090"
+IP:             10.244.3.47
+
+Containers:
+  api-gateway:
+    Image:          registry.internal/api-gateway:v2.4.1
+    Ports:          8080/TCP, 9090/TCP (metrics)
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       <span class="hi">OOMKilled</span>
+      Exit Code:    137
+      Started:      Tue, 24 Mar 2026 09:12:04 +0000
+      Finished:     Tue, 24 Mar 2026 09:12:31 +0000
+    Ready:          False
+    Restart Count:  4
+
+    Limits:
+      cpu:     500m
+      memory:  <span class="warn">256Mi</span>
+    Requests:
+      cpu:     250m
+      memory:  128Mi
+
+    Liveness Probe:   http-get http://:8080/healthz delay=10s timeout=2s period=10s
+    Readiness Probe:  http-get http://:8080/readyz delay=5s timeout=2s period=5s
+
+    Environment:
+      DB_HOST:                  db.prod.internal
+      DB_PORT:                  5432
+      DB_NAME:                  platform_prod
+      DB_MAX_CONNECTIONS:       25
+      REDIS_HOST:               redis.prod.internal:6379
+      EXPORT_MAX_ROWS:          <span class="hi">(not set)</span>
+      LOG_LEVEL:                info
+      OTEL_EXPORTER_ENDPOINT:   otel-collector.prod.internal:4317
+
+Conditions:
+  Type              Status
+  Initialized       True
+  Ready             <span class="hi">False</span>
+  ContainersReady   <span class="hi">False</span>
+  PodScheduled      True
+
+Volumes:
+  app-config (ConfigMap: api-gateway-config)
+
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ---                ----               -------
+  Normal   Scheduled  8m                 default-scheduler  Successfully assigned pod
+  Normal   Pulled     8m                 kubelet            Pulled image in 3.2s
+  Normal   Started    8m                 kubelet            Started container
+  <span class="hi">Warning  OOMKilled  7m                 kubelet            Container exceeded memory limit (256Mi)</span>
+  Normal   Started    6m30s              kubelet            Started container (restart 1)
+  <span class="hi">Warning  OOMKilled  6m                 kubelet            Container exceeded memory limit (256Mi)</span>
+  Normal   Started    4m45s              kubelet            Started container (restart 2)
+  <span class="hi">Warning  OOMKilled  4m                 kubelet            Container exceeded memory limit (256Mi)</span>
+  Normal   Started    2m10s              kubelet            Started container (restart 3)
+  <span class="hi">Warning  OOMKilled  90s                kubelet            Container exceeded memory limit (256Mi)</span>
+  Warning  BackOff    30s (x6 over 90s)  kubelet            Back-off restarting failed container</pre>
+    </div>
+
+    <div id="tab-logs" class="tab-panel">
+<pre>$ kubectl logs api-gateway-7d9f4b-xkp2q -n prod --previous
+
+<span class="ok">2026-03-24T09:12:00.112Z INFO  server          Starting api-gateway v2.4.1 (git: a3f91cc)</span>
+<span class="ok">2026-03-24T09:12:00.198Z INFO  config          Loaded config from /etc/api-gateway/config.yaml</span>
+<span class="warn">2026-03-24T09:12:00.201Z INFO  config          EXPORT_MAX_ROWS not set — defaulting to unlimited</span>
+<span class="ok">2026-03-24T09:12:00.344Z INFO  db              Connecting to Postgres @ db.prod.internal:5432/platform_prod</span>
+<span class="ok">2026-03-24T09:12:00.489Z INFO  db              Connection pool ready (max_conns=25)</span>
+<span class="ok">2026-03-24T09:12:00.501Z INFO  cache           Connecting to Redis @ redis.prod.internal:6379</span>
+<span class="ok">2026-03-24T09:12:00.603Z INFO  cache           Redis PING OK (1ms)</span>
+<span class="ok">2026-03-24T09:12:00.780Z INFO  router          Registered 847 routes</span>
+<span class="ok">2026-03-24T09:12:00.781Z INFO  tracing         OTLP exporter connected @ otel-collector.prod.internal:4317</span>
+<span class="ok">2026-03-24T09:12:00.910Z INFO  server          Startup complete. Listening on :8080 (metrics: :9090)</span>
+2026-03-24T09:12:01.004Z INFO  http            GET /healthz 200 1ms
+2026-03-24T09:12:01.504Z INFO  http            GET /healthz 200 1ms
+2026-03-24T09:12:02.012Z INFO  http            GET /healthz 200 1ms
+2026-03-24T09:12:02.509Z INFO  http            GET /healthz 200 2ms
+2026-03-24T09:12:03.003Z INFO  http            GET /readyz 200 1ms
+2026-03-24T09:12:03.011Z INFO  http            GET /api/v1/users/8821 200 14ms
+2026-03-24T09:12:03.204Z INFO  http            POST /api/v1/sessions 201 22ms
+2026-03-24T09:12:03.510Z INFO  http            GET /api/v1/products?page=1&amp;limit=50 200 31ms
+2026-03-24T09:12:03.788Z INFO  http            GET /api/v1/products?page=2&amp;limit=50 200 29ms
+2026-03-24T09:12:03.901Z INFO  http            GET /api/v1/users/9103 200 11ms
+2026-03-24T09:12:04.003Z INFO  http            GET /healthz 200 1ms
+2026-03-24T09:12:04.112Z INFO  http            DELETE /api/v1/sessions/tok_9x2k 204 8ms
+2026-03-24T09:12:04.440Z INFO  http            GET /api/v1/users/8821 200 13ms
+2026-03-24T09:12:04.812Z INFO  http            <span class="warn">POST /api/v1/export  req_id=a7f3c192  user_id=usr_00441  org_id=org_0089</span>
+<span class="warn">2026-03-24T09:12:04.813Z WARN  export          No row limit configured. Streaming full result set. (EXPORT_MAX_ROWS unset)</span>
+2026-03-24T09:12:04.901Z INFO  export          Query executing: SELECT * FROM events WHERE org_id='org_0089' ORDER BY created_at DESC
+2026-03-24T09:12:05.310Z INFO  export          Rows fetched so far: 10,000    heap_alloc=18MB
+2026-03-24T09:12:06.104Z INFO  export          Rows fetched so far: 50,000    heap_alloc=52MB
+2026-03-24T09:12:07.882Z INFO  export          Rows fetched so far: 200,000   heap_alloc=118MB
+2026-03-24T09:12:10.003Z INFO  http            GET /healthz 200 1ms
+2026-03-24T09:12:11.441Z INFO  export          Rows fetched so far: 800,000   heap_alloc=196MB
+<span class="warn">2026-03-24T09:12:11.442Z WARN  export          Memory pressure: heap_alloc approaching container limit (256Mi)</span>
+2026-03-24T09:12:13.001Z INFO  http            GET /api/v1/users/7741 200 19ms
+2026-03-24T09:12:14.003Z INFO  http            GET /healthz 200 1ms
+2026-03-24T09:12:15.220Z INFO  export          Rows fetched so far: 2,200,000 heap_alloc=231MB
+2026-03-24T09:12:18.003Z INFO  http            GET /healthz 200 2ms
+2026-03-24T09:12:20.781Z INFO  export          Rows fetched so far: 4,100,000 heap_alloc=249MB
+<span class="warn">2026-03-24T09:12:20.782Z WARN  export          GC pressure: runtime.GC() triggered 14 times in last 5s</span>
+2026-03-24T09:12:22.005Z INFO  http            GET /healthz 200 1ms
+2026-03-24T09:12:24.003Z INFO  http            GET /healthz 200 4ms
+2026-03-24T09:12:24.811Z INFO  export          Rows fetched so far: 5,200,000 heap_alloc=253MB
+2026-03-24T09:12:26.003Z INFO  http            GET /healthz 200 8ms  (latency spike — GC pauses)
+2026-03-24T09:12:28.003Z INFO  http            GET /healthz 200 31ms (latency spike — GC pauses)
+2026-03-24T09:12:29.114Z INFO  export          Rows fetched so far: 5,900,000 heap_alloc=255MB
+<span class="hi">2026-03-24T09:12:31.004Z FATAL runtime         out of memory: cannot allocate</span>
+<span class="hi">2026-03-24T09:12:31.004Z FATAL server          Container terminating — OOMKill imminent</span></pre>
+    </div>
+
+    <div id="tab-events" class="tab-panel">
+<pre>$ kubectl get events -n prod --sort-by='.lastTimestamp' | tail -30
+
+LAST SEEN   TYPE      REASON                OBJECT                                  MESSAGE
+12m         Normal    Scheduled             pod/api-gateway-7d9f4b-xkp2q            Successfully assigned to worker-node-03
+12m         Normal    Pulling               pod/api-gateway-7d9f4b-xkp2q            Pulling image registry.internal/api-gateway:v2.4.1
+11m         Normal    Pulled                pod/api-gateway-7d9f4b-xkp2q            Pulled image in 3.2s
+11m         Normal    Created               pod/api-gateway-7d9f4b-xkp2q            Created container api-gateway
+11m         Normal    Started               pod/api-gateway-7d9f4b-xkp2q            Started container api-gateway
+<span class="hi">10m         Warning   OOMKilling            node/worker-node-03                      Memory cgroup out of memory: Kill process api-gateway (pid 18823) score 1842</span>
+10m         Normal    Started               pod/api-gateway-7d9f4b-xkp2q            Started container (restart 1)
+<span class="hi">9m30s       Warning   OOMKilling            node/worker-node-03                      Memory cgroup out of memory: Kill process api-gateway (pid 19041) score 1842</span>
+9m          Normal    Started               pod/api-gateway-7d9f4b-xkp2q            Started container (restart 2)
+<span class="hi">8m          Warning   OOMKilling            node/worker-node-03                      Memory cgroup out of memory: Kill process api-gateway (pid 19204) score 1842</span>
+7m          Normal    Started               pod/api-gateway-7d9f4b-xkp2q            Started container (restart 3)
+<span class="hi">5m30s       Warning   OOMKilling            node/worker-node-03                      Memory cgroup out of memory: Kill process api-gateway (pid 19388) score 1842</span>
+5m          Warning   BackOff               pod/api-gateway-7d9f4b-xkp2q            Back-off restarting failed container
+3m          Warning   BackOff               pod/api-gateway-7d9f4b-xkp2q            Back-off restarting failed container
+2m          Warning   SystemOOM             node/worker-node-03                      System OOM encountered, victim process: api-gateway
+<span class="warn">1m30s       Normal    NodeHasDiskPressure   node/worker-node-03                      Node disk pressure — unrelated (tmpfs log rotation)</span>
+1m          Warning   BackOff               pod/api-gateway-7d9f4b-xkp2q            Back-off restarting failed container (x4 over 3m)
+45s         Normal    Scheduled             pod/api-gateway-healthcheck-cronjob      Cronjob probe — endpoint /healthz unreachable (pod not ready)
+30s         Warning   Unhealthy             pod/api-gateway-7d9f4b-xkp2q            Readiness probe failed: connection refused
+15s         Warning   Unhealthy             pod/api-gateway-7d9f4b-xkp2q            Liveness probe failed: connection refused</pre>
+    </div>
+
+    <div id="tab-deploys" class="tab-panel">
+<pre>$ git log --oneline origin/main --since="48 hours ago"  # api-gateway repo
+
+a3f91cc  (HEAD) feat: add OTLP tracing exporter, bump deps
+d88c201  fix: correct healthz response body format
+b3a10f2  chore: update base image to alpine 3.19
+f01e883  feat: add /api/v1/export endpoint (no pagination yet — tracked in ENG-4421)
+9c7d002  fix: connection pool leak on session timeout
+
+
+$ kubectl rollout history deployment/api-gateway -n prod
+
+REVISION  CHANGE-CAUSE
+1         v2.3.8 — stable
+2         v2.4.0 — feature flags, Redis cache layer
+3         v2.4.1 — OTLP tracing, dep bumps  &lt;-- current
+
+
+$ kubectl get configmap api-gateway-config -n prod -o yaml | grep -A3 export
+
+  EXPORT_MAX_ROWS:      ""          # intentionally unset pending ENG-4421
+  EXPORT_TIMEOUT_SECS:  "120"
+  EXPORT_FORMAT:        "csv"
+  EXPORT_CHUNK_SIZE:    "1000"
+
+
+$ argocd app history api-gateway --namespace prod (last 5)
+
+ID   DATE                  REVISION    TRIGGERED-BY
+41   2026-03-23 22:14 UTC  a3f91cc     ci-bot (auto-sync on merge)
+40   2026-03-22 14:01 UTC  d88c201     ci-bot
+39   2026-03-21 09:33 UTC  b3a10f2     ci-bot
+38   2026-03-19 16:44 UTC  f01e883     ci-bot
+37   2026-03-17 11:20 UTC  9c7d002     ci-bot
+
+
+$ kubectl get events -n prod --field-selector reason=ConfigMapUpdated
+
+<span class="warn">2026-03-24 08:55 UTC  feature-flag-config updated by mlopez  (unrelated service)</span></pre>
+    </div>
+
+    <div id="tab-metrics" class="tab-panel">
+<pre>$ # Prometheus: container_memory_working_set_bytes{pod="api-gateway-7d9f4b-xkp2q"}
+$ # Grafana snapshot — last 15 minutes before alert
+
+TIME (UTC)     MEMORY       NOTE
+09:06:30        38 MiB      normal startup
+09:07:00        41 MiB      idle, serving healthz + light traffic
+09:08:00        43 MiB      normal
+09:09:00        44 MiB      normal
+09:10:00        45 MiB      normal
+09:10:30        42 MiB      normal (GC cycle)
+09:11:00        44 MiB      normal
+09:11:30        45 MiB      normal
+09:12:05        52 MiB      export request received
+09:12:07        98 MiB      export streaming (50k rows)
+09:12:10       152 MiB      export streaming (200k rows)
+09:12:15       214 MiB      export streaming (800k rows)
+09:12:20       247 MiB      export streaming (2.2M rows) — GC thrashing
+09:12:25       255 MiB      nearing limit — healthz latency spiking
+09:12:31         — MiB      <span class="hi">OOMKill — container terminated</span>
+
+Memory limit: 256 MiB  |  Normal idle: ~42-48 MiB  |  Node: 64 GiB total, 38% utilized</pre>
+    </div>
+  </div>
+
+</div>
+<script>
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRE Assessment — Interviewer Overview</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #1a1a1a; background: #f5f4f0; padding: 2rem 1rem; }
+  .page { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 2.5rem 2.5rem 3rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .header { margin-bottom: 2rem; border-bottom: 1px solid #e5e3dc; padding-bottom: 1.5rem; }
+  .company { font-size: 12px; font-weight: 500; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 24px; font-weight: 700; color: #111; margin-bottom: 4px; }
+  .subtitle { font-size: 15px; color: #666; margin-top: 4px; }
+  .confidential-bar { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 0.85rem 1.25rem; font-size: 14px; color: #9a3412; margin-bottom: 2rem; font-weight: 500; }
+  .section { margin-bottom: 2.25rem; }
+  .section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #888; margin-bottom: 12px; border-bottom: 1px solid #f0ede8; padding-bottom: 6px; }
+  p { font-size: 14px; color: #444; line-height: 1.75; margin-bottom: 10px; }
+  p:last-child { margin-bottom: 0; }
+  strong { font-weight: 600; color: #111; }
+  code { background: #eeedea; padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.5px; color: #c0392b; }
+
+  .philosophy-card { background: #f9f8f5; border: 1px solid #e5e3dc; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .philosophy-card p { font-size: 14px; color: #333; }
+
+  .assess-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 1rem; }
+  .assess-table th { background: #f5f4f0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #888; padding: 8px 12px; border: 1px solid #e0ded8; text-align: left; }
+  .assess-table td { padding: 10px 12px; border: 1px solid #e5e3dc; vertical-align: top; line-height: 1.6; color: #333; }
+  .assess-table tr:nth-child(even) td { background: #fafaf8; }
+  .assess-table td:first-child { font-weight: 600; color: #111; white-space: nowrap; }
+  .assess-table td.time { font-family: "SFMono-Regular", Consolas, monospace; font-size: 13px; white-space: nowrap; color: #1e40af; font-weight: 600; }
+  .assess-table td.pts  { font-family: "SFMono-Regular", Consolas, monospace; font-size: 13px; white-space: nowrap; color: #166534; font-weight: 600; }
+  .type-pill { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+  .pill-code { background: #dbeafe; color: #1e40af; }
+  .pill-disc { background: #dcfce7; color: #166534; }
+  .pill-rev  { background: #fef3c7; color: #92400e; }
+  .pill-inc  { background: #fce7f3; color: #9d174d; }
+
+  .combo-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 1rem; }
+  .combo-table th { background: #f5f4f0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #888; padding: 8px 12px; border: 1px solid #e0ded8; text-align: left; }
+  .combo-table td { padding: 9px 12px; border: 1px solid #e5e3dc; vertical-align: top; line-height: 1.6; color: #333; font-size: 13.5px; }
+  .combo-table tr:nth-child(even) td { background: #fafaf8; }
+  .combo-table td:first-child { font-weight: 600; color: #111; white-space: nowrap; }
+  .combo-table td.time { font-family: "SFMono-Regular", Consolas, monospace; font-size: 13px; white-space: nowrap; color: #1e40af; font-weight: 600; }
+
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; background: #e0ded8; }
+  .tl-item { position: relative; margin-bottom: 1.25rem; }
+  .tl-item:last-child { margin-bottom: 0; }
+  .tl-dot { position: absolute; left: -24px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: #3b82f6; border: 2px solid #fff; box-shadow: 0 0 0 2px #3b82f6; }
+  .tl-dot.green  { background: #16a34a; box-shadow: 0 0 0 2px #16a34a; }
+  .tl-dot.amber  { background: #d97706; box-shadow: 0 0 0 2px #d97706; }
+  .tl-dot.purple { background: #7c3aed; box-shadow: 0 0 0 2px #7c3aed; }
+  .tl-dot.gray   { background: #888; box-shadow: 0 0 0 2px #888; }
+  .tl-time  { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+  .tl-title { font-size: 14px; font-weight: 600; color: #111; margin-bottom: 2px; }
+  .tl-desc  { font-size: 13px; color: #666; line-height: 1.6; }
+
+  .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .score-card { border-radius: 8px; padding: 1rem 1.25rem; border: 1px solid; }
+  .score-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+  .score-card p { font-size: 13px; line-height: 1.6; margin: 0; }
+  .sc-hire  { background: #f0fdf4; border-color: #bbf7d0; }
+  .sc-hire h3 { color: #14532d; }
+  .sc-hire p  { color: #166534; }
+  .sc-good  { background: #eff6ff; border-color: #bfdbfe; }
+  .sc-good h3 { color: #1e3a8a; }
+  .sc-good p  { color: #1e40af; }
+  .sc-weak  { background: #fff7ed; border-color: #fed7aa; }
+  .sc-weak h3 { color: #7c2d12; }
+  .sc-weak p  { color: #92400e; }
+  .sc-no    { background: #fef2f2; border-color: #fecaca; }
+  .sc-no h3 { color: #7f1d1d; }
+  .sc-no p  { color: #991b1b; }
+
+  .dim-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .dim-table th { background: #f5f4f0; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #888; padding: 7px 10px; border: 1px solid #e0ded8; text-align: left; }
+  .dim-table td { padding: 8px 10px; border: 1px solid #e5e3dc; vertical-align: top; color: #333; line-height: 1.6; }
+  .dim-table tr:nth-child(even) td { background: #fafaf8; }
+  .dim-table td:first-child { font-weight: 600; color: #111; }
+
+  .principle-list { padding-left: 0; list-style: none; }
+  .principle-list li { padding: 0.75rem 1rem; border-left: 3px solid #e0ded8; margin-bottom: 0.75rem; font-size: 14px; color: #444; background: #fafaf8; border-radius: 0 6px 6px 0; }
+  .principle-list li strong { color: #111; display: block; margin-bottom: 2px; }
+  .principle-list li.blue   { border-left-color: #3b82f6; }
+  .principle-list li.green  { border-left-color: #16a34a; }
+  .principle-list li.amber  { border-left-color: #d97706; }
+  .principle-list li.red    { border-left-color: #dc2626; }
+  .principle-list li.purple { border-left-color: #7c3aed; }
+
+  .files-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .file-row { background: #f9f8f5; border: 1px solid #e5e3dc; border-radius: 6px; padding: 0.65rem 1rem; }
+  .file-row .fname { font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; color: #c0392b; display: block; margin-bottom: 2px; }
+  .file-row .fdesc { color: #666; font-size: 12px; }
+
+  .notes-card { background: #fafaf8; border: 1px solid #e5e3dc; border-radius: 8px; padding: 1.25rem 1.5rem; font-size: 14px; color: #444; line-height: 1.75; }
+  .notes-card p { margin-bottom: 10px; }
+  .notes-card p:last-child { margin-bottom: 0; }
+
+  hr { border: none; border-top: 1px solid #e5e3dc; margin: 2rem 0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="company">SimSpace — SRE Hiring Assessment</div>
+    <h1>Interviewer overview &amp; guide</h1>
+    <div class="subtitle">Everything you need to run the SRE technical assessment</div>
+  </div>
+
+  <div class="confidential-bar">Confidential — for interviewers only. Do not share with candidates.</div>
+
+  <div class="section">
+    <div class="section-label">Assessment philosophy</div>
+    <div class="philosophy-card">
+      <p>Traditional coding assessments test algorithmic thinking — not what SREs spend their time doing. This assessment suite is designed to test the skills that actually predict SRE success: <strong>incident reasoning, systems thinking, operational code, IaC literacy, observability maturity, and architecture critique</strong>.</p>
+      <p>The most important thing you are assessing is <strong>how the candidate thinks</strong>, not whether they arrive at the exact right answer. Encourage narration throughout every session. Interrupt and probe. The best signal comes from understanding their reasoning process, not their conclusions.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Assessment overview — full suite</div>
+    <table class="assess-table">
+      <thead>
+        <tr><th>#</th><th>Assessment</th><th>Type</th><th>Time</th><th>Max score</th><th>What it tests</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Crashlooping pod triage</td>
+          <td><span class="type-pill pill-inc">Incident</span></td>
+          <td class="time">20 min</td>
+          <td class="pts">100 pts</td>
+          <td>Debugging methodology, log reading, Kubernetes operations, incident communication</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Log parser script</td>
+          <td><span class="type-pill pill-code">Coding</span></td>
+          <td class="time">20 min</td>
+          <td class="pts">100 pts</td>
+          <td>Practical scripting, operational code quality, edge case handling, testability</td>
+        </tr>
+        <tr>
+          <td>3a</td>
+          <td>Kubernetes manifest review</td>
+          <td><span class="type-pill pill-rev">Review</span></td>
+          <td class="time">15 min</td>
+          <td class="pts">100 pts</td>
+          <td>K8s configuration literacy, security awareness, reliability patterns (PDB, rollout)</td>
+        </tr>
+        <tr>
+          <td>3b</td>
+          <td>CI/CD pipeline review</td>
+          <td><span class="type-pill pill-rev">Review</span></td>
+          <td class="time">15 min</td>
+          <td class="pts">100 pts</td>
+          <td>CI/CD security, pipeline design, secrets handling, deployment safety</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Systems reasoning</td>
+          <td><span class="type-pill pill-disc">Discussion</span></td>
+          <td class="time">20 min</td>
+          <td class="pts">100 pts</td>
+          <td>Mental models, hypothesis formation, mitigation under uncertainty, latency reasoning</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Observability review</td>
+          <td><span class="type-pill pill-disc">Discussion</span></td>
+          <td class="time">20 min</td>
+          <td class="pts">100 pts</td>
+          <td>Dashboard reading, SLO definition, alert design, observability roadmapping</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Architecture review</td>
+          <td><span class="type-pill pill-disc">Discussion</span></td>
+          <td class="time">25 min</td>
+          <td class="pts">100 pts</td>
+          <td>Proactive reliability thinking, failure mode identification, data pipeline literacy, blocking vs non-blocking issue prioritisation</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:#888;">Total suite: ~135 minutes across all seven assessments. For a 1-hour session, choose 3–4 based on role focus. See recommended combinations below.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Recommended 1-hour combinations by role focus</div>
+    <table class="combo-table">
+      <thead>
+        <tr><th>Role focus</th><th>Recommended assessments</th><th>Total time</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Generalist SRE</td>
+          <td>Assessment 1 (incident) + Assessment 4 (systems) + Assessment 5 (observability)</td>
+          <td class="time">60 min</td>
+        </tr>
+        <tr>
+          <td>Platform / infrastructure SRE</td>
+          <td>Assessment 1 (incident) + Assessment 3a (K8s) + Assessment 3b (CI/CD)</td>
+          <td class="time">50 min</td>
+        </tr>
+        <tr>
+          <td>SRE with strong coding expectation</td>
+          <td>Assessment 2 (scripting) + Assessment 1 (incident) + Assessment 5 (observability)</td>
+          <td class="time">60 min</td>
+        </tr>
+        <tr>
+          <td>Senior / staff SRE</td>
+          <td>Assessment 6 (architecture) + Assessment 4 (systems) + Assessment 5 (observability)</td>
+          <td class="time">65 min</td>
+        </tr>
+        <tr>
+          <td>Data / platform engineering SRE</td>
+          <td>Assessment 6 (architecture) + Assessment 1 (incident) + Assessment 2 (scripting)</td>
+          <td class="time">65 min</td>
+        </tr>
+        <tr>
+          <td>Full depth — two sessions</td>
+          <td>Session 1: Assessments 1 + 2 + 3a &nbsp;·&nbsp; Session 2: Assessments 3b + 4 + 6</td>
+          <td class="time">2 × 55 min</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Suggested 60-minute session structure — generalist SRE</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot gray"></div>
+        <div class="tl-time">0:00 – 0:05</div>
+        <div class="tl-title">Introduction</div>
+        <div class="tl-desc">Explain the format. Emphasise that you want them to think out loud — you're assessing reasoning, not just answers. Confirm no internet access for assessments 1–3.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">0:05 – 0:25</div>
+        <div class="tl-title">Assessment 1 — Crashlooping pod triage</div>
+        <div class="tl-desc">Give 2 minutes to orient before expecting narration. Probe with questions from the interviewer guide as they go. Watch how they handle the red herrings.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot green"></div>
+        <div class="tl-time">0:25 – 0:45</div>
+        <div class="tl-title">Assessment 4 — Systems reasoning</div>
+        <div class="tl-desc">Transition naturally. Reveal the fraud-svc follow-up only after they answer question 4 — watch whether they can update their mental model mid-investigation.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot amber"></div>
+        <div class="tl-time">0:45 – 1:05</div>
+        <div class="tl-title">Assessment 5 — Observability review</div>
+        <div class="tl-desc">Ask "what's the single most important signal?" early. The SLO discussion frequently runs long — watch the clock. The p50/p99 split is the key read to probe.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot gray"></div>
+        <div class="tl-time">1:05 – 1:10</div>
+        <div class="tl-title">Wrap-up and candidate questions</div>
+        <div class="tl-desc">Leave 5 minutes for the candidate to ask questions. Score immediately after while recall is fresh.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Suggested 65-minute session structure — senior / staff SRE</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot gray"></div>
+        <div class="tl-time">0:00 – 0:05</div>
+        <div class="tl-title">Introduction</div>
+        <div class="tl-desc">Same format as above. For senior candidates, set the expectation that you will push back and ask them to justify every recommendation — that's the level of rigour expected.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot purple"></div>
+        <div class="tl-time">0:05 – 0:30</div>
+        <div class="tl-title">Assessment 6 — Architecture review</div>
+        <div class="tl-desc">Give 3–4 minutes to read before expecting narration. The Kafka RF=1 issue should appear first or second. Probe: "if you had to approve or reject this for launch today, what would you say?"</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot green"></div>
+        <div class="tl-time">0:30 – 0:50</div>
+        <div class="tl-title">Assessment 4 — Systems reasoning</div>
+        <div class="tl-desc">Tests whether they shift from proactive design review to reactive incident diagnosis. A strong senior candidate handles both modes fluently. Reveal the fraud-svc follow-up after Q4.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot amber"></div>
+        <div class="tl-time">0:50 – 1:10</div>
+        <div class="tl-title">Assessment 5 — Observability review</div>
+        <div class="tl-desc">For senior candidates, push harder on SLO justification and burn rate alerting. "Why 99.9% and not 99.99%?" is the key probe — they should be able to explain the cost/complexity tradeoff.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot gray"></div>
+        <div class="tl-time">1:10 – 1:15</div>
+        <div class="tl-title">Wrap-up</div>
+        <div class="tl-desc">Score immediately after the session ends.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Scoring and hiring decision</div>
+    <p>Each assessment is scored out of 100 points. When running multiple assessments, average the scores to produce a composite. You may weight assessments differently if the role has a clear emphasis — agree on weighting before the session begins.</p>
+    <div class="score-grid">
+      <div class="score-card sc-hire">
+        <h3>85–100</h3>
+        <p><strong>Strong hire.</strong> Demonstrated mastery across criteria. Proactively surfaced concerns you didn't prompt for. Proceed with confidence.</p>
+      </div>
+      <div class="score-card sc-good">
+        <h3>65–84</h3>
+        <p><strong>Good — probe gaps.</strong> Solid fundamentals with identifiable gaps. Discuss with the panel. Consider seniority level and growth trajectory.</p>
+      </div>
+      <div class="score-card sc-weak">
+        <h3>45–64</h3>
+        <p><strong>Weak — panel discussion required.</strong> Passed some criteria but missed important fundamentals. A second opinion is warranted before deciding.</p>
+      </div>
+      <div class="score-card sc-no">
+        <h3>&lt;45</h3>
+        <p><strong>No hire.</strong> Significant gaps in core SRE fundamentals. Cannot form hypotheses, misses critical issues, or is unable to propose mitigations.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">What each assessment reveals — dimension map</div>
+    <table class="dim-table">
+      <thead>
+        <tr><th>Dimension</th><th>Primary assessment</th><th>Secondary signal</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Incident investigation</td>
+          <td>Assessment 1 — root cause reasoning, log reading</td>
+          <td>Assessment 4 — hypothesis formation under ambiguity</td>
+        </tr>
+        <tr>
+          <td>Kubernetes &amp; infrastructure</td>
+          <td>Assessment 3a — manifest literacy, security, reliability</td>
+          <td>Assessment 1 — K8s operational knowledge</td>
+        </tr>
+        <tr>
+          <td>CI/CD and deployment safety</td>
+          <td>Assessment 3b — pipeline design and security</td>
+          <td>Assessment 1 — rollout and change management reasoning</td>
+        </tr>
+        <tr>
+          <td>Operational coding</td>
+          <td>Assessment 2 — scripting quality, edge cases, testability</td>
+          <td>Assessment 3a/3b — writing fixes, not just identifying problems</td>
+        </tr>
+        <tr>
+          <td>Systems thinking</td>
+          <td>Assessment 4 — latency reasoning, dependency chains</td>
+          <td>Assessment 5 — understanding what metrics reveal about a system</td>
+        </tr>
+        <tr>
+          <td>Observability maturity</td>
+          <td>Assessment 5 — SLOs, alerting, dashboard reading</td>
+          <td>Assessment 1 — uses metrics and logs correctly under pressure</td>
+        </tr>
+        <tr>
+          <td>Proactive reliability thinking</td>
+          <td>Assessment 6 — architecture review, failure mode identification</td>
+          <td>Assessment 5 — forward-looking observability roadmap</td>
+        </tr>
+        <tr>
+          <td>Data pipeline literacy</td>
+          <td>Assessment 6 — Kafka, backpressure, dedup, schema evolution</td>
+          <td>Assessment 2 — log processing and streaming concerns</td>
+        </tr>
+        <tr>
+          <td>Security awareness</td>
+          <td>Assessment 3b — secrets handling, pipeline security</td>
+          <td>Assessment 3a — hostNetwork, plaintext credentials &nbsp;·&nbsp; Assessment 6 — API key management</td>
+        </tr>
+        <tr>
+          <td>Communication under pressure</td>
+          <td>Assessment 1 — war room narration</td>
+          <td>Assessment 4 — stakeholder mitigation framing</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Interviewing principles</div>
+    <ul class="principle-list">
+      <li class="blue">
+        <strong>Probe, don't lead.</strong>
+        When a candidate misses something, ask "what else might be causing this?" or "if you deployed this today, what would happen?" rather than pointing directly at the issue. You want to see whether they can find it with a nudge, not whether they can follow your finger.
+      </li>
+      <li class="green">
+        <strong>Reward narration over silence.</strong>
+        A candidate who talks through a wrong hypothesis and self-corrects is more valuable than one who sits silently and produces the right answer. The former shows you their thinking; the latter doesn't.
+      </li>
+      <li class="amber">
+        <strong>Distinguish knowledge gaps from reasoning gaps.</strong>
+        Not knowing a specific kubectl flag or argparse syntax is a knowledge gap — easily closed on the job. Not being able to form a hypothesis from a log file is a reasoning gap — much harder to fix. Weight them accordingly.
+      </li>
+      <li class="red">
+        <strong>Watch for pattern matching without understanding.</strong>
+        "Recent deploy = root cause", "latency = DB problem", or "add more replicas" are patterns, not reasoning. Always ask "why do you think that?" — a strong candidate can justify their hypothesis from the evidence; a weak candidate cannot.
+      </li>
+      <li class="purple">
+        <strong>For architecture reviews — distinguish blockers from backlog.</strong>
+        Strong SRE candidates can prioritise: some issues must be fixed before launch, others are tracked post-launch work. A candidate who treats a missing TTL on Redis the same as a Kafka RF=1 issue hasn't internalised the difference between optimisation and existential risk.
+      </li>
+      <li class="blue" style="border-left-color:#111">
+        <strong>Score immediately after each session.</strong>
+        Fill in the scorecard within 30 minutes of the session ending. Memory degrades fast and candidates blend together. Use the specific criteria in each interviewer guide — not your overall gut impression.
+      </li>
+    </ul>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Complete file index</div>
+    <div class="files-grid">
+      <div class="file-row">
+        <span class="fname">sre_1_candidate.html / .pdf</span>
+        <span class="fdesc">Assessment 1 — candidate copy (incident triage)</span>
+      </div>
+      <div class="file-row">
+        <span class="fname">sre_1_interviewer.html / .pdf</span>
+        <span class="fdesc">Assessment 1 — answer key, rubric, flags</span>
+      </div>
+      <div class="file-row">
+        <span class="fname">sre_2_candidate.html / .pdf</span>
+        <span class="fdesc">Assessment 2 — candidate copy (scripting)</span>
+      </div>
+      <div class="file-row">
+        <span class="fname">sre_2_interviewer.html / .pdf</span>
+        <span class="fdesc">Assessment 2 — reference solution, rubric, flags</span>
+      </div>
+      <div class="file-row">
+        <span class="fname">sre_3a_candidate.html / .pdf</span>
+        <span class="fdesc">Assessment 3a — candidate copy (K8s manifest)</span>
+      </div>
+      <div class="file-row">
+        <span class="fname">sre_3a_interviewer.html / .pdf</span>
+        <span class="fdesc">Assessment 3a — answer key, rubric, flags</span>
+      </div>
+      <div class="file-row">
+        <span class="fname">sre_3b_candidate.html / .pdf</span>
+        <span class="fdesc">Assessment 3b — candidate copy (CI/CD pipeline)</span>
+      </div>
+      <div class="file-row">
+        <span class="fname">sre_3b_interviewer.html / .pdf</span>
+        <span class="fdesc">Assessment 3b — answer key, rubric, flags</span>
+      </div>
+      <div class="file-row">
+        <span class="fname">sre_4_candidate.html / .pdf</span>
+        <span class="fdesc">Assessment 4 — candidate copy (systems reasoning)</span>
+      </div>
+      <div class="file-row">
+        <span class="fname">sre_4_interviewer.html / .pdf</span>
+        <span class="fdesc">Assessment 4 — answer key, rubric, flags</span>
+      </div>
+      <div class="file-row">
+        <span class="fname">sre_5_candidate.html / .pdf</span>
+        <span class="fdesc">Assessment 5 — candidate copy (observability)</span>
+      </div>
+      <div class="file-row">
+        <span class="fname">sre_5_interviewer.html / .pdf</span>
+        <span class="fdesc">Assessment 5 — answer key, rubric, flags</span>
+      </div>
+      <div class="file-row">
+        <span class="fname">sre_6_candidate.html / .pdf</span>
+        <span class="fdesc">Assessment 6 — candidate copy (architecture review)</span>
+      </div>
+      <div class="file-row">
+        <span class="fname">sre_6_interviewer.html / .pdf</span>
+        <span class="fdesc">Assessment 6 — answer key, 10 issues, SLO guidance, rubric</span>
+      </div>
+      <div class="file-row">
+        <span class="fname">sre_interviewer_overview.html / .pdf</span>
+        <span class="fdesc">This document — overview, combinations, timelines, scoring</span>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="section">
+    <div class="section-label">Before each session — checklist</div>
+    <div class="notes-card">
+      <p><strong>Decide which assessments you're running</strong> and in what order. Have the candidate copies ready — either as open browser tabs (HTML) or printed sheets (PDF). Keep your interviewer guides off-screen or face-down throughout.</p>
+      <p><strong>Confirm the setup with the candidate:</strong> no internet access for technical assessments, they can ask clarifying questions any time, you want them to think out loud, there are no trick questions.</p>
+      <p><strong>For remote interviews:</strong> share your screen showing the candidate's HTML file, or send them the candidate PDF in advance with instructions not to open it until the session starts.</p>
+      <p><strong>For assessment 2 (scripting):</strong> the candidate needs a text editor or code environment. A simple local editor with the log file content copy-pasted works well. If using a browser-based editor, restrict internet access to that domain only.</p>
+      <p><strong>For assessment 6 (architecture review):</strong> give the candidate 3–4 minutes to read both the design doc and the diagram before expecting them to begin. This is a longer document than the other assessments — don't rush the reading phase.</p>
+      <p><strong>Start your timer when you hand over the candidate document</strong>, not when you finish explaining. Keep an eye on the clock — discussion assessments (4, 5, and 6) frequently run over their allocated time.</p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRE Assessment 3b — CI/CD Pipeline Review</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #1a1a1a; background: #f5f4f0; padding: 2rem 1rem; }
+  .page { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 2.5rem 2.5rem 3rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .header { margin-bottom: 2rem; border-bottom: 1px solid #e5e3dc; padding-bottom: 1.5rem; }
+  .company { font-size: 12px; font-weight: 500; color: #888; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 4px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .badge-blue   { background: #dbeafe; color: #1e40af; }
+  .badge-red    { background: #fee2e2; color: #991b1b; }
+  .badge-amber  { background: #fef3c7; color: #92400e; }
+  .section { margin-bottom: 2rem; }
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: #888; margin-bottom: 8px; }
+  .prompt-box { background: #f9f8f5; border: 1px solid #e5e3dc; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 1.25rem 1.5rem; font-size: 15px; line-height: 1.75; color: #222; margin-bottom: 1rem; }
+  .prompt-box strong { font-weight: 600; }
+  .prompt-box code { background: #eeedea; padding: 1px 5px; border-radius: 3px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 13px; color: #c0392b; }
+  .instructions { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 0.85rem 1.25rem; font-size: 14px; color: #78350f; margin-bottom: 1.5rem; }
+  .mono-card { border: 1px solid #d0cec8; border-radius: 8px; background: #fafaf8; padding: 1.25rem 1.5rem; }
+  pre { font-family: "SFMono-Regular", "SF Mono", Consolas, monospace; font-size: 12.5px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; color: #334; }
+  .task-list { padding-left: 1.25rem; }
+  .task-list li { margin-bottom: 6px; font-size: 14px; color: #444; }
+  .task-list li strong { font-weight: 600; color: #111; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="company">SimSpace — SRE Hiring Assessment</div>
+    <h1>Assessment 3b: CI/CD pipeline review</h1>
+    <div class="badges">
+      <span class="badge badge-blue">15 minutes</span>
+      <span class="badge badge-amber">Find bugs + extend</span>
+      <span class="badge badge-red">No internet access</span>
+    </div>
+  </div>
+
+  <div class="instructions"><strong>Instructions:</strong> Work through the workflow below. Narrate your findings out loud — we want to hear your reasoning, not just a list of issues. Ask clarifying questions any time.</div>
+
+  <div class="section">
+    <div class="section-label">Scenario</div>
+    <div class="prompt-box">
+      A junior engineer wrote this GitHub Actions workflow for the <code>payments-api</code> service. It is intended to run tests, build and push a Docker image, and deploy to the production Kubernetes cluster on every merge to <code>main</code>.<br><br>
+      <strong>Part 1 (10 min):</strong> Review the workflow. Identify every bug, security issue, and bad practice. For each one, explain what it causes and how you would fix it.<br><br>
+      <strong>Part 2 (5 min):</strong> The team wants a manual approval gate before anything is deployed to production. Extend the workflow to require a human to approve the deploy step before it runs.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Workflow to review — .github/workflows/deploy.yml</div>
+    <div class="mono-card">
+<pre>name: Build and Deploy
+
+on:
+  push:
+    branches:
+      - "*"
+
+env:
+  IMAGE: registry.internal/payments-api
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run tests
+        run: |
+          pip install -r requirements.txt
+          python -m pytest tests/
+
+  build:
+    runs-on: ubuntu-latest
+    needs: []
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to registry
+        run: |
+          echo ${{ secrets.REGISTRY_PASSWORD }} | docker login registry.internal \
+            --username ${{ secrets.REGISTRY_USER }} \
+            --password-stdin
+
+      - name: Build and push image
+        run: |
+          docker build -t $IMAGE:${{ github.sha }} .
+          docker push $IMAGE:${{ github.sha }}
+          docker tag $IMAGE:${{ github.sha }} $IMAGE:latest
+          docker push $IMAGE:latest
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: [build]
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure kubectl
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBECONFIG }}" > ~/.kube/config
+
+      - name: Deploy to production
+        run: |
+          kubectl set image deployment/payments-api \
+            payments-api=$IMAGE:${{ github.sha }} \
+            -n prod
+          kubectl rollout status deployment/payments-api -n prod
+
+      - name: Notify Slack
+        if: always()
+        run: |
+          curl -X POST ${{ secrets.SLACK_WEBHOOK }} \
+            -H 'Content-type: application/json' \
+            -d '{"text": "Deployed payments-api ${{ github.sha }}"}'</pre>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">What we want</div>
+    <ul class="task-list">
+      <li><strong>Identify and explain</strong> each bug or bad practice — not just name it, but say what it breaks or risks</li>
+      <li><strong>Propose a fix</strong> for each issue</li>
+      <li><strong>Add a manual approval gate</strong> before the deploy job runs</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
