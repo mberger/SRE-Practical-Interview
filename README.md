@@ -1,12 +1,12 @@
 # SRE Hiring Assessment Pack
 
-A practical, role-specific technical assessment suite for Site Reliability Engineer candidates. Designed to test the skills that actually predict SRE success — not algorithmic puzzle-solving.
+A practical, role-specific technical assessment suite for Site Reliability Engineer candidates. Designed to test the skills that actually predict SRE success not algorithmic puzzle-solving.
 
 ## Philosophy
 
 Traditional coding interviews test the wrong things for SRE roles. This pack tests what SREs actually do: diagnose broken systems, read logs and metrics, review infrastructure configs, write operational tooling, reason about failure modes, and critique system designs before they ship.
 
-Every assessment is built around realistic scenarios with realistic artifacts. Candidates are encouraged to think out loud — the reasoning process matters as much as the answer.
+Every assessment is built around realistic scenarios with realistic artifacts. Candidates are encouraged to think out loud, the reasoning process matters as much as the answer.
 
 ---
 
@@ -100,16 +100,16 @@ The scenarios use fictional service names (`payments-api`, `orders-api`, `Stream
 - Add or remove questions from the discussion assessments
 - Change the scoring weights per criterion if your role has a different emphasis
 
-All files are plain HTML — edit in any text editor.
+All files are plain HTML, edit in any text editor.
 
 ---
 
 ## A note on confidentiality
 
-If this repository is public, keep the interviewer guides in a private branch or separate private repo. The answer keys, planted bugs, and rubrics are in the same directory as the candidate files — a candidate who finds the repo could review them before the interview.
+If this repository is public, keep the interviewer guides in a private branch or separate private repo. The answer keys, planted bugs, and rubrics are in the same directory as the candidate files, a candidate who finds the repo could review them before the interview.
 
 ---
 
 ## Contributing
 
-If you run these assessments and find issues — wrong expected outputs, unclear wording, bugs in the rubric — open a PR with the fix and a note on what you observed in practice.
+If you run these assessments and find issues, wrong expected outputs, unclear wording, bugs in the rubric — open a PR with the fix and a note on what you observed in practice.
